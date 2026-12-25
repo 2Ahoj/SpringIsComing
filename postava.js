@@ -16,11 +16,11 @@ var Postava = (function(){
 
   /* výchozí vzhled úrovně – JEDINÉ místo, kde se ladí */
   function vychozi(uroven){
-    var L = meze(uroven,1,10), t = (L-1)/9;
+    var L = meze(+uroven||1,1,10), t = (L-1)/9;
     return { neurony:Math.round(110+310*t), polomer:Math.round(46+14*t), spoje:3,
              rychlost:+(0.6+0.5*t).toFixed(2), jas:+(0.8+0.2*t).toFixed(2), impulsy:Math.round(5+35*t), jadro:+(0.22+0.28*t).toFixed(2), paleta:"zlata" };
   }
-  function figura(uroven){ return meze(Math.floor((uroven-1)/2),0,4); }
+  function figura(uroven){ return meze(Math.floor(((+uroven||1)-1)/2),0,4); }
 
   /* pevné pořadí náhodných čísel: neuron č. i je vždy stejný, vyšší úroveň jen přidává další */
   function nahoda(seed){
@@ -44,8 +44,8 @@ var Postava = (function(){
     el.appendChild(platno);
 
     var uroven = volby.uroven||1, svetle = !!volby.svetle, uprava = volby.vzhled||{};
-    var klid = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var V, N = [], H = [], I = [], zare = [], obr = new Image(), cas = 0, minule = 0, raf = 0, videt = true, zivy = true;
+    var mq = matchMedia("(prefers-reduced-motion: reduce)"), klid = mq.matches;
+    var V, N = [], H = [], klic = "", I = [], zare = [], obr = new Image(), cas = 0, minule = 0, raf = 0, videt = true, zivy = true;
 
     function barvy(){ var p = PALETY[V.paleta]||PALETY.zlata; return svetle?p.svetle:p.tmave; }
     function pripravZare(){
@@ -57,16 +57,27 @@ var Postava = (function(){
         q.fillStyle = gr; q.fillRect(0,0,64,64); return k;
       });
     }
+    /* spoje k nejbližším sousedům – jen při změně počtu neuronů nebo spojů */
+    function spojeni(){
+      var je = {}; H = [];
+      for(var i=0;i<N.length;i++){
+        var a = N[i], nej = [];                                 /* V.spoje nejbližších, seřazené */
+        for(var j=0;j<N.length;j++){
+          if(j===i) continue;
+          var b = N[j], x = a.x-b.x, y = a.y-b.y, z = a.z-b.z, d = x*x+y*y+z*z;
+          if(nej.length===V.spoje && d>=nej[nej.length-1][1]) continue;
+          var k = nej.length; while(k>0 && nej[k-1][1]>d) k--;
+          nej.splice(k,0,[j,d]); if(nej.length>V.spoje) nej.pop();
+        }
+        nej.forEach(function(p){ var h = Math.min(i,p[0])+"-"+Math.max(i,p[0]); if(!je[h]){ je[h] = 1; H.push([i,p[0]]); } });
+      }
+    }
     function sestav(){
       V = Object.assign(vychozi(uroven), uprava);
-      while(N.length<V.neurony){ var n = neuron(N.length); n.zrod = cas; N.push(n); }
+      var prvni = !N.length;                                   /* poprvé hotová hlava, růst jen při přidání */
+      while(N.length<V.neurony){ var n = neuron(N.length); n.zrod = prvni?cas-2:cas; N.push(n); }
       N.length = V.neurony;
-      var je = {}; H = [];
-      N.forEach(function(a,i){
-        N.map(function(b,j){ return [j,(a.x-b.x)*(a.x-b.x)+(a.y-b.y)*(a.y-b.y)+(a.z-b.z)*(a.z-b.z)]; })
-         .sort(function(p,q){ return p[1]-q[1]; }).slice(1,1+V.spoje).forEach(function(p){
-           var k = Math.min(i,p[0])+"-"+Math.max(i,p[0]); if(!je[k]){ je[k] = 1; H.push([i,p[0]]); } });
-      });
+      if(klic!==V.neurony+"/"+V.spoje){ klic = V.neurony+"/"+V.spoje; spojeni(); }
       I = []; for(var k=0;k<V.impulsy;k++) I.push({h:Math.floor(Math.random()*H.length), t:Math.random(), v:0.5+Math.random()});
       pripravZare(); kresli();
     }
@@ -134,9 +145,11 @@ var Postava = (function(){
       kresli(); raf = requestAnimationFrame(krok);
     }
     function spust(){ if(!klid && !raf && zivy && videt) raf = requestAnimationFrame(krok); }
-    function zrus(){ zivy = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); platno.remove(); }
+    function zrus(){ zivy = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); mq.removeEventListener("change",zmenaKlidu); platno.remove(); }
 
     var ro = new ResizeObserver(rozmer), io = new IntersectionObserver(function(z){ videt = z[z.length-1].isIntersecting; spust(); });
+    function zmenaKlidu(){ klid = mq.matches; if(klid){ cancelAnimationFrame(raf); raf = 0; kresli(); } else spust(); }
+    mq.addEventListener("change",zmenaKlidu);
     obr.onload = kresli; obr.src = volby.obrazek||"./postava.webp";
     cas = klid?4:0; sestav(); ro.observe(platno); io.observe(platno); rozmer(); spust();
     return { nastav:function(z){
