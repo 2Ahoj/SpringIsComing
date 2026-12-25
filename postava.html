@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8">
+<title>Postava s neurony</title>
+<meta name="claude:search" content="Ladicí stránka herní postavy pro mapu návyků. Postava má místo hlavy soustavu pohybujících se neuronů; posuvníky mění úroveň, počet neuronů, velikost, rychlost a jas. Tmavá scéna se zlatým světlem, character viewer, avatar tuner.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#17120c;--ink:#f6ecd9;--tlum:#b9a98c;--zlata:#ffd678;--cara:#40331f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;min-height:100%}
+#scena{position:relative;overflow:hidden;display:grid;place-items:center;padding:44px 0 26px;min-height:640px;background:radial-gradient(ellipse 60% 46% at 50% 38%,#3a2a14,#17120c 100%);transition:background .3s}
+#scena.svetla{background:#FBFAF6;color:#2C2822}
+#telo{--v:600px;position:relative;height:var(--v);width:calc(var(--v)*.39286)}
+#stin{position:absolute;left:4%;right:4%;bottom:-1%;height:5%;border-radius:50%;background:radial-gradient(closest-side,#0009,#0000)}
+.svetla #stin{opacity:.25}
+h1{position:absolute;left:24px;top:18px;margin:0;font:600 40px/1 "Barlow Condensed",sans-serif;z-index:3}
+form{padding:24px;border-left:1px solid var(--cara);display:grid;gap:15px;align-content:start}
+label{display:grid;grid-template-columns:1fr auto;font-weight:500}
+output{color:var(--zlata);font-variant-numeric:tabular-nums}
+input[type=range]{grid-column:1/-1;width:100%;height:30px;margin:0;accent-color:var(--zlata)}
+.volby{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.volby.dve{grid-template-columns:repeat(2,minmax(0,1fr))}
+button{font:500 15px Barlow,sans-serif;min-height:44px;border:1px solid var(--cara);border-radius:8px;background:#221a10;color:var(--ink);cursor:pointer}
+button[aria-pressed=true],#kopie{background:var(--zlata);border-color:var(--zlata);color:#22180a}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#stav{margin:0;font-size:14px;color:var(--tlum);min-height:21px;overflow-wrap:anywhere}
+@media(max-width:640px){main{grid-template-columns:minmax(0,1fr)}form{border-left:0;border-top:1px solid var(--cara);padding:20px 16px}h1{left:16px}#scena{position:sticky;top:0;z-index:5;min-height:0;height:50vh;padding:14px 0}#telo{--v:calc(50vh - 28px)}h1{font-size:30px;top:14px}}
+</style></head><body>
+<main>
+<section id="scena"><h1>Level <span id="cislo">1</span></h1><div id="telo" role="img" aria-label="Postava, jejíž hlavu tvoří pohybující se neurony"><div id="stin"></div></div></section>
+<img id="sprite" alt="" hidden src="./postava.webp">
+<form id="ladeni"></form>
+</main>
+<script>addEventListener("error",function(e){var s=document.getElementById("stav")||document.querySelector("h1");s.textContent="Chyba: "+(e.message||"načtení")+" ("+navigator.userAgent+")"});</script>
+<script src="./postava.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const POLE=[['uroven','Level',1,10,1],['neurony','Počet neuronů',30,600,1],['polomer','Velikost hlavy',35,95,1],['spoje','Spojů na neuron',1,5,1],['impulsy','Běžící impulsy',0,80,1],['rychlost','Rychlost pohybu',0,3,.01],['jas','Jas',.2,1.4,.01]];
+const PAL=[['zlata','Zlatá'],['ledova','Ledová'],['oblasti','7 oblastí']],POZ=[[0,'Tmavé'],[1,'Jako v appce']];
+$('ladeni').innerHTML=POLE.map(p=>`<label for="${p[0]}">${p[1]}<output id="o-${p[0]}" aria-live="off"></output><input type="range" id="${p[0]}" min="${p[2]}" max="${p[3]}" step="${p[4]}"></label>`).join('')
+ +`<div class="volby" id="palety" role="group" aria-label="Barva">${PAL.map(p=>`<button type="button" data-p="${p[0]}">${p[1]}</button>`).join('')}</div>`
+ +`<div class="volby dve" id="pozadi" role="group" aria-label="Pozadí">${POZ.map(p=>`<button type="button" data-s="${p[0]}">${p[1]}</button>`).join('')}</div>`
+ +`<div class="volby dve"><button type="button" id="reset">Výchozí pro level</button><button type="button" id="kopie">Kopírovat nastavení</button></div><p id="stav" role="status"></p>`;
+let st={uroven:1,svetle:0,vzhled:{}},P,ceka=0;
+function kresli(){
+  const v=P.nastav({uroven:st.uroven,svetle:!!st.svetle,vzhled:st.vzhled}),d={uroven:st.uroven,...v};
+  for(const [k] of POLE){$(k).value=d[k];$('o-'+k).textContent=String(d[k]).replace('.',',')}
+  $('cislo').textContent=st.uroven;$('scena').classList.toggle('svetla',!!st.svetle);
+  document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===v.paleta));
+  document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===+st.svetle));
+}
+function start(d){
+  if(d&&d.uroven)st=d;
+  P=Postava.pripoj($('telo'),{uroven:st.uroven,svetle:!!st.svetle,vzhled:st.vzhled,obrazek:document.getElementById('sprite').src});kresli();
+  $('ladeni').addEventListener('submit',e=>e.preventDefault());
+  $('ladeni').addEventListener('input',e=>{const k=e.target.id,x=+e.target.value;if(k==='uroven'){st.uroven=x;st.vzhled=st.vzhled.paleta?{paleta:st.vzhled.paleta}:{}}else st.vzhled={...st.vzhled,[k]:x};cancelAnimationFrame(ceka);ceka=requestAnimationFrame(kresli)});
+  $('palety').onclick=e=>{const p=e.target.dataset.p;if(p){st.vzhled={...st.vzhled,paleta:p};kresli()}};
+  $('pozadi').onclick=e=>{const s=e.target.dataset.s;if(s){st.svetle=+s;kresli()}};
+  $('reset').onclick=()=>{st.vzhled={};kresli()};
+  $('kopie').onclick=async()=>{const t='Postava: '+JSON.stringify({uroven:st.uroven,...P.vzhled()});try{await navigator.clipboard.writeText(t);$('stav').textContent='Zkopírováno. Vlož mi to do chatu.'}catch(e){$('stav').textContent=t}};
+}
+const h=window.claude&&window.claude.hot;
+if(h&&h.snapshot)h.snapshot(()=>st);
+if(h&&h.ready)h.ready(start);else start(h&&h.data);
+}
+</script></body></html>
