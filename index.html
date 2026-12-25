@@ -2423,7 +2423,7 @@ function renderChakraBody(){
   /* postava se vytvoří jednou a jen se přesouvá – neurony běží dál i po překreslení karty */
   if(!postavaEl){
     postavaEl = document.createElement("div");
-    postavaEl.style.cssText = "position:absolute;inset:0;z-index:2";
+    postavaEl.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;z-index:2";
   }
   el.querySelector(".chakra-figure").appendChild(postavaEl);
   if(!postava){ postava = Postava.pripoj(postavaEl,{uroven:uroven, svetle:true}); postavaUroven = uroven; }

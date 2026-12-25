@@ -145,11 +145,11 @@ var Postava = (function(){
       kresli(); raf = requestAnimationFrame(krok);
     }
     function spust(){ if(!klid && !raf && zivy && videt) raf = requestAnimationFrame(krok); }
-    function zrus(){ zivy = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); mq.removeEventListener("change",zmenaKlidu); platno.remove(); }
+    function zrus(){ zivy = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); if(mq.removeEventListener) mq.removeEventListener("change",zmenaKlidu); platno.remove(); }
 
     var ro = new ResizeObserver(rozmer), io = new IntersectionObserver(function(z){ videt = z[z.length-1].isIntersecting; spust(); });
     function zmenaKlidu(){ klid = mq.matches; if(klid){ cancelAnimationFrame(raf); raf = 0; kresli(); } else spust(); }
-    mq.addEventListener("change",zmenaKlidu);
+    if(mq.addEventListener) mq.addEventListener("change",zmenaKlidu);   /* Safari do verze 13 ho nemá */
     obr.onload = kresli; obr.src = volby.obrazek||"./postava.webp";
     cas = klid?4:0; sestav(); ro.observe(platno); io.observe(platno); rozmer(); spust();
     return { nastav:function(z){
