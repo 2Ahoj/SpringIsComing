@@ -17,8 +17,8 @@ var Postava = (function(){
   /* výchozí vzhled úrovně – JEDINÉ místo, kde se ladí */
   function vychozi(uroven){
     var L = meze(+uroven||1,1,10), t = (L-1)/9;
-    return { neurony:Math.round(110+310*t), polomer:Math.round(50+14*t), tvar:0.55, spoje:3,
-             rychlost:+(0.6+0.5*t).toFixed(2), jas:+(0.8+0.2*t).toFixed(2), impulsy:Math.round(5+35*t), jadro:+(0.22+0.28*t).toFixed(2), paleta:"zlata" };
+    return { body:Math.round(4000+6000*t), neurony:Math.round(240+360*t), polomer:Math.round(62+12*t), tvar:0.5, spoje:3,
+             rychlost:+(0.6+0.5*t).toFixed(2), jas:+(0.8+0.2*t).toFixed(2), impulsy:Math.round(5+35*t), jadro:+(0.3+0.3*t).toFixed(2), paleta:"zlata" };
   }
   function figura(uroven){ return meze(Math.floor(((+uroven||1)-1)/2),0,4); }
 
@@ -30,9 +30,22 @@ var Postava = (function(){
   function neuron(i){
     /* rovnoměrná posloupnost po ploše (bez shluků a děr); nepravidelný tvar dělá až tvar() */
     var r = nahoda(i*7919+13), z = 2*((0.5+i*0.7548777)%1)-1, u = 6.2832*((0.5+i*0.5698403)%1), s = Math.sqrt(1-z*z);
-    var d = r()<0.72 ? 0.93+0.09*r() : 0.8*Math.cbrt(r());   /* většina na plášti, zbytek uvnitř */
+    var d = r()<0.45 ? 0.8+0.25*r() : 0.8*Math.sqrt(r());   /* část na okraji, zbytek uvnitř */
     return {x:d*s*Math.cos(u), y:d*z, z:d*s*Math.sin(u), f:6.2832*r(), v:0.5+r(), b:Math.floor(r()*7),
-            r:r()<0.1 ? 1.9+r() : 0.65+0.75*r(), zrod:0};
+            r:0.32+2.1*Math.pow(r(),5), zrod:0};
+  }
+
+  /* tisíce bodů mezi neurony: většina sotva svítí, málokterý jasně; ke středu houstnou.
+     Seřazené podle barvy a síly, aby se při kreslení barva měnila jen párkrát. Pole po 7: x y z fáze síla barva stupeň */
+  var STUPNE = 7;
+  function prach(kolik){
+    var r = nahoda(4242), v = [];
+    for(var i=0;i<kolik;i++){
+      var z = 2*r()-1, u = 6.2832*r(), s = Math.sqrt(1-z*z), d = Math.pow(r(),0.72)*(0.92+0.22*r()), sila = Math.pow(r(),3.2);
+      v.push([d*s*Math.cos(u), d*z, d*s*Math.sin(u), 6.2832*r(), sila, Math.floor(r()*7), Math.min(STUPNE-1,Math.floor(sila*STUPNE))]);
+    }
+    v.sort(function(a,b){ return a[5]-b[5]||a[6]-b[6]; });
+    return v;
   }
 
   /* nepravidelný tvar oblaku: o kolik se v daném směru vyboulí nebo vtáhne; pomalu se mění, periody vln jsou
@@ -54,7 +67,7 @@ var Postava = (function(){
 
     var uroven = volby.uroven||1, svetle = !!volby.svetle, uprava = volby.vzhled||{};
     var mq = matchMedia("(prefers-reduced-motion: reduce)"), klid = mq.matches;
-    var V, N = [], H = [], klic = "", I = [], zare = [], obr = new Image(), cas = 0, minule = 0, raf = 0, videt = true, zivy = true;
+    var V, N = [], H = [], D = [], klic = "", vynech = 1, pomale = 0, I = [], zare = [], obr = new Image(), cas = 0, minule = 0, raf = 0, videt = true, zivy = true;
 
     function barvy(){ var p = PALETY[V.paleta]||PALETY.zlata; return svetle?p.svetle:p.tmave; }
     function pripravZare(){
@@ -87,6 +100,7 @@ var Postava = (function(){
       while(N.length<V.neurony){ var n = neuron(N.length); n.zrod = prvni?cas-2:cas; N.push(n); }
       N.length = V.neurony;
       if(klic!==V.neurony+"/"+V.spoje){ klic = V.neurony+"/"+V.spoje; spojeni(); }
+      if(D.length!==V.body) D = prach(V.body);
       I = []; for(var k=0;k<V.impulsy;k++) I.push({h:Math.floor(Math.random()*H.length), t:Math.random(), v:0.5+Math.random()});
       pripravZare(); kresli();
     }
@@ -120,6 +134,18 @@ var Postava = (function(){
         return {x:cx+X*R*dech*p*rust, y:cy+y*R*dech*p*rust, h:0.35+0.65*(Z+1)/2, s:p*rust};
       });
 
+      /* prach */
+      var kl = -1;
+      for(var i=0;i<D.length;i+=vynech){
+        var b = D[i], kk = b[5]*STUPNE+b[6];
+        if(kk!==kl){ kl = kk; g.fillStyle = "rgb("+B[b[5]%B.length].join(",")+")"; g.globalAlpha = Math.min(1,V.jas*((svetle?0.2:0.13)+0.95*b[6]/(STUPNE-1))); }
+        var q = tvar(b[0],b[1],b[2],cas,V.tvar), k = 0.035*Math.sin(cas*0.8+b[3]), bx = (b[0]+k)*q, by = (b[1]-k)*q, bz = b[2]*q;
+        var Z = bz*ca-bx*sa, p = 1/(1-0.22*Z), v = (0.42+0.95*b[4])*p*(1+0.25*Math.sin(cas*2+b[3]*5));
+        var px = cx+(bx*ca+bz*sa)*R*dech*p, py = cy+by*R*dech*p;
+        if(b[6]<2) g.fillRect(px-v/2,py-v/2,v,v);               /* slabé jsou menší než obrazový bod, stačí čtvereček */
+        else g.drawImage(zare[b[5]%zare.length],px-1.7*v,py-1.7*v,3.4*v,3.4*v);
+      }
+
       /* vlákna do krku: z nejnižších neuronů do páteře */
       var dole = P.slice(0,90).filter(function(p){ return Math.abs(p.x-cx)<R*0.6; }).sort(function(a,b){ return b.y-a.y; }).slice(0,9);
       g.lineWidth = 0.7;
@@ -130,10 +156,10 @@ var Postava = (function(){
         g.globalAlpha = 0.5*V.jas; g.drawImage(zare[i%zare.length],kx-2.5,ky-2.5,5,5);
       });
 
-      g.lineWidth = svetle?0.85:0.6;
+      g.lineWidth = svetle?0.5:0.34;
       H.forEach(function(h){
         var a = P[h[0]], b = P[h[1]];
-        g.globalAlpha = V.jas*(svetle?0.85:0.55)*(a.h+b.h)/2; g.strokeStyle = "rgb("+B[N[h[0]].b%B.length].join(",")+")";
+        g.globalAlpha = V.jas*(svetle?0.7:0.5)*(a.h+b.h)/2; g.strokeStyle = "rgb("+B[N[h[0]].b%B.length].join(",")+")";
         g.beginPath(); g.moveTo(a.x,a.y); g.lineTo(b.x,b.y); g.stroke();
       });
       P.forEach(function(p,i){
@@ -152,7 +178,11 @@ var Postava = (function(){
       if(!platno.isConnected){ zrus(); return; }
       var dt = Math.min((ted-minule)/1000||0,0.05); minule = ted; cas += dt*V.rychlost;
       I.forEach(function(q){ q.t += dt*q.v*V.rychlost*1.6; if(q.t>=1){ q.t = 0; q.h = Math.floor(Math.random()*H.length); } });
-      kresli(); raf = requestAnimationFrame(krok);
+      kresli();
+      /* pomalé zařízení: 40 snímků pod 25/s → kreslí se jen každý 2., nejvýš každý 4. bod */
+      pomale = dt>0.04 ? pomale+1 : Math.max(0,pomale-1);
+      if(pomale>40 && vynech<4){ vynech++; pomale = 0; }
+      raf = requestAnimationFrame(krok);
     }
     function spust(){ if(!klid && !raf && zivy && videt) raf = requestAnimationFrame(krok); }
     function zrus(){ zivy = false; cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener("resize",rozmer); io.disconnect(); if(mq.removeEventListener) mq.removeEventListener("change",zmenaKlidu); platno.remove(); }
