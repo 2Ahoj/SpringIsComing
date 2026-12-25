@@ -38,7 +38,7 @@ button[aria-pressed=true],#kopie{background:var(--zlata);border-color:var(--zlat
 <script>
 {
 const $=i=>document.getElementById(i);
-const POLE=[['uroven','Level',1,10,1],['neurony','Počet neuronů',30,600,1],['polomer','Velikost hlavy',35,95,1],['spoje','Spojů na neuron',1,5,1],['impulsy','Běžící impulsy',0,80,1],['rychlost','Rychlost pohybu',0,3,.01],['jas','Jas',.2,1.4,.01]];
+const POLE=[['uroven','Level',1,10,1],['neurony','Počet neuronů',30,600,1],['polomer','Velikost hlavy',35,95,1],['tvar','Proměnlivost tvaru',0,1,.01],['spoje','Spojů na neuron',1,5,1],['impulsy','Běžící impulsy',0,80,1],['rychlost','Rychlost pohybu',0,3,.01],['jas','Jas',.2,1.4,.01]];
 const PAL=[['zlata','Zlatá'],['ledova','Ledová'],['oblasti','7 oblastí']],POZ=[[0,'Tmavé'],[1,'Jako v appce']];
 $('ladeni').innerHTML=POLE.map(p=>`<label for="${p[0]}">${p[1]}<output id="o-${p[0]}" aria-live="off"></output><input type="range" id="${p[0]}" min="${p[2]}" max="${p[3]}" step="${p[4]}"></label>`).join('')
  +`<div class="volby" id="palety" role="group" aria-label="Barva">${PAL.map(p=>`<button type="button" data-p="${p[0]}">${p[1]}</button>`).join('')}</div>`

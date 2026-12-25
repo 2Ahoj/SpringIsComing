@@ -17,7 +17,7 @@ var Postava = (function(){
   /* výchozí vzhled úrovně – JEDINÉ místo, kde se ladí */
   function vychozi(uroven){
     var L = meze(+uroven||1,1,10), t = (L-1)/9;
-    return { neurony:Math.round(110+310*t), polomer:Math.round(46+14*t), spoje:3,
+    return { neurony:Math.round(110+310*t), polomer:Math.round(50+14*t), tvar:0.55, spoje:3,
              rychlost:+(0.6+0.5*t).toFixed(2), jas:+(0.8+0.2*t).toFixed(2), impulsy:Math.round(5+35*t), jadro:+(0.22+0.28*t).toFixed(2), paleta:"zlata" };
   }
   function figura(uroven){ return meze(Math.floor(((+uroven||1)-1)/2),0,4); }
@@ -28,11 +28,20 @@ var Postava = (function(){
       t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
   }
   function neuron(i){
-    /* rovnoměrná posloupnost po ploše (bez shluků a děr), tvar lebky: užší a dole zúžený k bradě */
+    /* rovnoměrná posloupnost po ploše (bez shluků a děr); nepravidelný tvar dělá až tvar() */
     var r = nahoda(i*7919+13), z = 2*((0.5+i*0.7548777)%1)-1, u = 6.2832*((0.5+i*0.5698403)%1), s = Math.sqrt(1-z*z);
-    var d = r()<0.72 ? 0.93+0.09*r() : 0.8*Math.cbrt(r()), q = 0.88*(1-0.24*Math.max(0,z)*Math.max(0,z));   /* většina na plášti, zbytek uvnitř */
-    return {x:q*d*s*Math.cos(u), y:d*z*1.14, z:q*d*s*Math.sin(u), f:6.2832*r(), v:0.5+r(), b:Math.floor(r()*7),
+    var d = r()<0.72 ? 0.93+0.09*r() : 0.8*Math.cbrt(r());   /* většina na plášti, zbytek uvnitř */
+    return {x:d*s*Math.cos(u), y:d*z, z:d*s*Math.sin(u), f:6.2832*r(), v:0.5+r(), b:Math.floor(r()*7),
             r:r()<0.1 ? 1.9+r() : 0.65+0.75*r(), zrod:0};
+  }
+
+  /* nepravidelný tvar oblaku: o kolik se v daném směru vyboulí nebo vtáhne; pomalu se mění, periody vln jsou
+     nesouměřitelné, takže se tvar neopakuje. U krku (y → 1) se pohyb tlumí, aby oblak zůstal připojený. */
+  function tvar(x,y,z,cas,sila){
+    var w = 0.55*Math.sin(2.3*x+1.4*y+cas*0.53)+0.45*Math.sin(3.1*y-2.6*z+cas*0.37+1.7)+
+            0.4*Math.sin(2.8*z+3.4*x-cas*0.29+4.1)+0.22*Math.sin(5.7*x-4.9*y+3.8*z+cas*0.71+2.6);
+    var dole = Math.max(0,y);
+    return Math.max(0.35, 1+sila*w*(1-0.75*dole*dole));
   }
 
   function pripoj(el, volby){
@@ -90,7 +99,7 @@ var Postava = (function(){
     function kresli(){
       if(!platno.width || !V) return;
       var m = platno.width/(BUNKA_W+2*OKRAJ), f = figura(uroven), krk = KRK[f], R = V.polomer, B = barvy();
-      var cx = krk[0], cy = krk[1]-R*0.9, uhel = cas*0.16, ca = Math.cos(uhel), sa = Math.sin(uhel);
+      var cx = krk[0], cy = krk[1]-R*0.86, uhel = cas*0.16, ca = Math.cos(uhel), sa = Math.sin(uhel);
       g.setTransform(m,0,0,m,OKRAJ*m,OKRAJ*m);
       g.clearRect(-OKRAJ,-OKRAJ,BUNKA_W+2*OKRAJ,BUNKA_H+2*OKRAJ);
       g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
@@ -106,6 +115,7 @@ var Postava = (function(){
       var dech = 1+0.025*Math.sin(cas*0.9);
       var P = N.map(function(n){
         var w = 0.075, x = n.x+w*Math.sin(cas*n.v+n.f), y = n.y+w*Math.cos(cas*n.v*0.8+n.f*2), z = n.z+w*Math.sin(cas*n.v*0.7+n.f*3);
+        var q = tvar(n.x,n.y,n.z,cas,V.tvar); x *= q; y *= q; z *= q;
         var X = x*ca+z*sa, Z = z*ca-x*sa, p = 1/(1-0.22*Z), rust = klid?1:meze((cas-n.zrod)/1.2,0,1);
         return {x:cx+X*R*dech*p*rust, y:cy+y*R*dech*p*rust, h:0.35+0.65*(Z+1)/2, s:p*rust};
       });
