@@ -1,5 +1,5 @@
 /* FAKTURY – pro neplátce DPH. Zdroj: state.faktury = [{id, c:číslo, vyst, splat, od:odběratel, dod:dodavatel v den vystavení,
-   radky:[{t, mn, j, kc, pid?, ym?}], pozn, platby:[{d, kc}], storno}], state.odberatele = [{nazev, ico, dic, adresa, firma: jméno firmy u zakázky}], state.dodavatel.
+   radky:[{t, mn, j, kc, pid?, ym?}], pozn, platby:[{d, kc}], storno}], state.odberatele = [{nazev, ico, dic, adresa, firma: jméno firmy u zakázky, kontakt}], state.dodavatel.
    Řádek s pid a ym je z hodin nebo zakázky: co je na platné faktuře, se podruhé nenabídne. Příjem = platba faktury (i částečná) v den, kdy přišla; nikam se neopisuje. */
 var FAK_ZAPIS = "Fyzická osoba zapsaná v živnostenském rejstříku";
 var fakForma = null, fakRozbalena = null;
@@ -7,10 +7,10 @@ function fText(x,n){ return String(x==null?"":x).slice(0,n||200); }
 function fCislo(x){ x = +x; return isFinite(x)&&x>0?x:0; }
 function fHal(n){ return Math.round((n+1e-9)*100)/100; }
 function cisloZ(t){ return +String(t).replace(/[\s\u00a0]/g,"").replace(",","."); }
-function odbOver(o){ o = o&&typeof o==="object"?o:{}; return {nazev:fText(o.nazev), ico:fText(o.ico,20), dic:fText(o.dic,20), adresa:fText(o.adresa,400), firma:fText(o.firma)}; }
+function odbOver(o){ o = o&&typeof o==="object"?o:{}; return {nazev:fText(o.nazev), ico:fText(o.ico,20), dic:fText(o.dic,20), adresa:fText(o.adresa,400), firma:fText(o.firma), kontakt:fText(o.kontakt)}; }
 function dodOver(o){
   var z = odbOver(o); o = o&&typeof o==="object"?o:{};
-  z.ucet = fText(o.ucet,40); z.kontakt = fText(o.kontakt); z.zapis = o.zapis===undefined?FAK_ZAPIS:fText(o.zapis);
+  z.ucet = fText(o.ucet,40); z.zapis = o.zapis===undefined?FAK_ZAPIS:fText(o.zapis);
   z.dni = Math.min(365,Math.floor(fCislo(o.dni)))||14; z.vydaje = [80,60,40,30].indexOf(+o.vydaje)>=0?+o.vydaje:0; return z;
 }
 function fakOver(f){
@@ -95,7 +95,7 @@ function fakOtevri(f){
   fakForma = f; var o = f.od;
   document.getElementById("fakTit").textContent = f.id?"Faktura "+f.c:"Nová faktura";
   [["fakC",f.c],["fakVyst",f.vyst],["fakSplat",f.splat],["fakPozn",f.pozn]].forEach(function(x){ document.getElementById(x[0]).value = x[1]; });
-  fakOdb(o); document.getElementById("fakFirmy").innerHTML = state.odberatele.map(function(x){ return '<option value="'+esc(x.nazev)+'">'; }).join("");
+  fakOdb(o); firmyNabidka();
   document.getElementById("fakChyba").textContent = ""; fakRadky(); document.getElementById("fakModal").classList.add("open"); document.getElementById("fakModal").scrollTop = 0;
 }
 function fakOdb(o){ document.getElementById("fakOd").value = o.nazev; document.getElementById("fakIco").value = o.ico; document.getElementById("fakDic").value = o.dic; document.getElementById("fakAdr").value = o.adresa; }
@@ -107,7 +107,7 @@ function fakRadky(){
 }
 function fakSoucet(){ document.getElementById("fakSoucet").textContent = "Celkem "+kcPresne(fakSuma(fakForma)||0); }
 function fakNova(firma, radky){
-  var d = todayISO(), od = (firma && state.odberatele.filter(function(x){ return x.firma===firma || x.nazev===firma; })[0])||odbOver({nazev:firma, firma:firma});
+  var d = todayISO(), od = firmaNajdi(firma)||odbOver({nazev:firma, firma:firma});
   if(!dodHotovo()){ toast("Nejdřív vyplň svoje údaje na faktuře"); otevri("nastaveni"); var k = document.getElementById("dodKarta"); k.open = true; k.scrollIntoView(); return; }
   fakOtevri({id:null, c:fakDalsi(state.faktury,d.slice(0,4)), vyst:d, splat:shiftDate(d,state.dodavatel.dni), od:Object.assign({},od), radky:radky.map(function(r){ return Object.assign({},r); }), pozn:"", platby:[], storno:false});
 }
@@ -121,9 +121,10 @@ function fakUloz(){
   else if(!g("fakVyst") || !g("fakSplat") || g("fakSplat")<g("fakVyst")) ch = "Splatnost nesmí být dřív než vystavení.";
   else if(!r.length || r.some(function(x){ return !x.t.trim() || !(x.mn>0) || !(x.kc>0); })) ch = "Každý řádek potřebuje popis, množství a cenu.";
   document.getElementById("fakChyba").textContent = ch; if(ch) return;
+  var st = firmaNajdi(od.nazev)||firmaNajdi(od.firma); od.kontakt = st?st.kontakt:""; od.firma = od.firma||(st&&st.firma)||od.nazev;   /* firma = stálé jméno, přežije přejmenování */
   Object.assign(f,{id:f.id||noveId("fa"), c:c, vyst:g("fakVyst"), splat:g("fakSplat"), od:od, pozn:g("fakPozn"), radky:r, dod:Object.assign({},state.dodavatel)});
   state.faktury = state.faktury.filter(function(x){ return x.id!==f.id; }).concat(fakOver([f]));
-  state.odberatele = state.odberatele.filter(function(x){ return x.nazev!==od.nazev && (!od.firma || x.firma!==od.firma); }).concat(od);
+  state.odberatele = state.odberatele.filter(function(x){ return x!==st; }).concat(odbOver(od));
   fakRozbalena = f.id; fakZavri(); save(); renderFinance(); toast("Faktura "+c+" uložena");
 }
 function fakZavri(){ document.getElementById("fakModal").classList.remove("open"); fakForma = null; }
@@ -163,7 +164,7 @@ function initFaktury(){
   R.addEventListener("input",function(e){ var k = e.target.dataset.r, r = fakForma.radky[+e.target.closest(".frk").dataset.i]; r[k] = k==="mn"||k==="kc"?cisloZ(e.target.value)||0:e.target.value; fakSoucet(); });
   R.addEventListener("click",function(e){ if(e.target.dataset.pryc===undefined) return; fakForma.radky.splice(+e.target.closest(".frk").dataset.i,1); fakRadky(); });
   document.getElementById("fakRadek").addEventListener("click",function(){ fakForma.radky.push({t:"", mn:1, j:"ks", kc:0}); fakRadky(); });
-  document.getElementById("fakOd").addEventListener("change",function(){ var v = this.value, o = state.odberatele.filter(function(x){ return x.nazev===v; })[0]; if(o) fakOdb(o); });
+  document.getElementById("fakOd").addEventListener("change",function(){ var o = firmaNajdi(this.value.trim()); if(o){ fakOdb(o); fakForma.od.firma = o.firma; } });
   document.getElementById("fakVyst").addEventListener("change",function(){ if(this.value) document.getElementById("fakSplat").value = shiftDate(this.value,state.dodavatel.dni); });
   document.getElementById("fakUloz").addEventListener("click",fakUloz); document.getElementById("fakZavri").addEventListener("click",fakZavri);
   document.addEventListener("keydown",function(e){ if(e.key==="Escape" && fakForma) fakZavri(); });

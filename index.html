@@ -540,7 +540,7 @@
 
 <header>
   <h1>Mapa sebe</h1>
-  <div class="sub">verze 60</div>
+  <div class="sub">verze 61</div>
 </header>
 
 <main>
@@ -660,6 +660,12 @@
       <div id="fakSeznam"></div>
       <button class="btn" id="fakNova" style="margin-top:12px">Nová faktura bez hodin</button>
       <div id="fakPor"></div>
+    </div>
+    <div class="card">
+      <h3>Firmy</h3>
+      <div class="note" style="margin:0">Odběratelé a kolik jsi jim ve vybraném roce fakturoval.</div>
+      <div id="firSeznam"></div>
+      <button class="btn" id="firNova" style="margin-top:12px">Přidat firmu</button>
     </div>
     <div class="card">
       <h3>Výdaje za měsíc</h3>
@@ -859,6 +865,7 @@
 <script src="./postava.js"></script>
 <script src="./telo.js"></script>
 <script src="./faktury.js"></script>
+<script src="./firmy.js"></script>
 <script src="./faktura-pdf.js"></script>
 <script src="./zamestnani.js"></script>
 <script src="./ucetnictvi.js"></script>
@@ -1792,7 +1799,7 @@ function renderProj(){
     return '<div class="pr'+(p.done?" done":"")+'" data-i="'+i+'">'+
       '<div class="r1">'+
         '<input type="text" value="'+esc(p.name)+'" data-f="name" placeholder="Název projektu">'+
-        '<input type="text" value="'+esc(p.firma||"")+'" data-f="firma" placeholder="Firma">'+
+        '<input type="text" value="'+esc(p.firma||"")+'" data-f="firma" placeholder="Firma" list="fakFirmy" autocomplete="off">'+
       '</div>'+
       '<div class="r2">'+
         '<select data-f="typ">'+
@@ -1811,7 +1818,7 @@ function renderProj(){
   }).join("") || '<div class="note">Zatím žádné projekty. Přidej první tlačítkem níže.</div>';
 }
 document.getElementById("openProj").addEventListener("click", function(){
-  renderProj(); projModal.classList.add("open");
+  firmyNabidka(); renderProj(); projModal.classList.add("open");
 });
 document.getElementById("projClose").addEventListener("click", function(){
   zavriProj();
@@ -2466,6 +2473,7 @@ function renderWorkChart(){
   document.getElementById("workYearSum").innerHTML =
     '<div class="streakRow"><span><b style="color:var(--text)">Rok '+year+' celkem</b></span>'+
     '<b>'+(Math.round(yH*100)/100)+' h · '+fmtKc(yKc)+'</b></div>';
+  if(workYear===+todayISO().slice(0,4)){ var w = document.getElementById("workChartWrap"), m = document.getElementById("workChart").children[+todayISO().slice(5,7)-1]; if(m) w.scrollLeft = m.offsetLeft+m.offsetWidth-w.offsetLeft-w.clientWidth+20; }
 }
 document.getElementById("wyPrev").addEventListener("click", function(){ workYear--; renderWorkChart(); });
 document.getElementById("wyNext").addEventListener("click", function(){ workYear++; renderWorkChart(); });
@@ -3259,7 +3267,7 @@ document.querySelectorAll("nav button").forEach(function(b){ b.addEventListener(
 
 load();
 Vzhled.pouzij(state.vzhled.rezim); Vzhled.priZmene(vykresli);
-initTelo(); initFinance(); initFaktury(); initUcto(); initZam(); initUkoly(); initPrehled(); initNastaveni(); initMainHabits();
+initTelo(); initFinance(); initFaktury(); initFirmy(); initUcto(); initZam(); initUkoly(); initPrehled(); initNastaveni(); initMainHabits();
 otevri(/^#(zapis|telo|finance|oblasti|nastaveni)$/.test(location.hash)?location.hash.slice(1):"prehled");
 loadQuests(vykresli);
 

@@ -48,7 +48,7 @@ function renderFinance(){
   finMesic = finMesic||todayISO().slice(0,7);
   document.getElementById("finLbl").textContent = MONTHS_NOM[+finMesic.slice(5,7)-1]+" "+finMesic.slice(0,4);
   document.getElementById("finMes").innerHTML = FIN_KAT.vydaj.map(function(k,i){ var v = finMesKc(finMesic,k); return '<label>'+k+'<input type="text" inputmode="decimal" data-k="'+i+'" value="'+(v?String(v).replace(".",","):"")+'" placeholder="0"><small data-j="'+i+'"></small></label>'; }).join("");
-  finSouhrnUkaz(); finHodiny(); renderVyplata(finMesic); renderFaktury(finMesic); renderUcto(finMesic.slice(0,4)); renderWorkChart(); renderWorkMonthDetail();
+  finSouhrnUkaz(); finHodiny(); renderVyplata(finMesic); renderFaktury(finMesic); renderFirmy(finMesic.slice(0,4)); renderUcto(finMesic.slice(0,4)); renderWorkChart(); renderWorkMonthDetail();
 }
 /* rychlý zápis hodin: tentýž záznam jako na stránce Návyky (records[den]._work) */
 function finHodiny(){
