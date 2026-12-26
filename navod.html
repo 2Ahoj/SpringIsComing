@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#fbfaf6">
+<title>Mapa sebe – návod</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'">
+<script src="./vzhled.js"></script>
+<link rel="stylesheet" href="./vzhled.css">
+<style>
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bg);color:var(--text);font:17px/1.6 var(--f);padding:calc(18px + var(--safe-t)) 18px calc(40px + var(--safe-b))}
+main{max-width:720px;margin:0 auto}h1{font:800 34px/1.1 var(--fn);margin:18px 0 10px}h2{font:700 23px/1.2 var(--fn);margin:40px 0 10px}h3{font:700 17px/1.3 var(--fn);margin:20px 0 4px}
+p,ol,ul{margin:0 0 12px}ol,ul{padding-left:24px}li{margin-bottom:6px}li::marker{color:var(--gold);font-weight:600}a{color:var(--gold)}
+nav{columns:2;column-gap:24px;margin:18px 0;padding:14px 18px;background:var(--panel);border:1px solid var(--line);border-radius:16px}nav a{display:block;padding:7px 0;break-inside:avoid}
+.poz{background:var(--vyber);border-radius:14px;padding:13px 16px;margin:14px 0}
+.sd{display:grid;grid-template-columns:180px minmax(0,1fr);gap:20px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}.sd svg{display:block;width:100%;border-radius:10px}.sd p{overflow-wrap:anywhere}
+button{font:600 16px var(--f);min-height:46px;border:0;border-radius:23px;padding:8px 22px;background:var(--gold);color:var(--na-zlate);cursor:pointer}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(max-width:460px){nav{columns:1}.sd{grid-template-columns:minmax(0,1fr)}.sd svg{max-width:220px;margin:0 auto}}
+</style>
+</head>
+<body><main>
+<a href="./index.html">Zpět do appky</a>
+<h1>Mapa sebe: návod</h1>
+<p>Návyky, úkoly, tělo a finance na jednom místě. Všechno se ukládá jen v zařízení, kde to zapíšeš.</p>
+<nav aria-label="Obsah"><a href="#instalace">1. Dát appku na plochu</a><a href="#navyky">2. Zapsat návyky</a><a href="#prehled">3. Číst Přehled a čakry</a><a href="#ukoly">4. Úkoly</a><a href="#telo">5. Tělo, Garmin a váha</a><a href="#finance">6. Finance a práce</a><a href="#oblasti">7. Oblasti, questy a elixíry</a><a href="#vzhled">8. Barvy a tmavý režim</a><a href="#zaloha">9. Záloha a nové zařízení</a><a href="#sdileni">10. Sdílet appku</a><a href="#soukromi">11. Soukromí</a><a href="#potize">12. Když něco nejde</a></nav>
+
+<h2 id="instalace">1. Dát appku na plochu</h2>
+<h3>iPhone a iPad</h3><ol><li>Otevři odkaz v Safari.</li><li>Klepni na tlačítko Sdílet (čtverec se šipkou).</li><li>Vyber Přidat na plochu a potvrď.</li></ol>
+<h3>Android</h3><ol><li>Otevři odkaz v Chromu.</li><li>Klepni na tři tečky vpravo nahoře.</li><li>Vyber Přidat na plochu nebo Nainstalovat aplikaci.</li></ol>
+<h3>Počítač</h3><ol><li>Otevři odkaz v Chromu nebo Edgi.</li><li>Klikni na ikonu instalace vpravo v řádku s adresou.</li></ol>
+<p class="poz">Na iPhonu dej appku na plochu dřív, než začneš zapisovat. Appka na ploše má jiné úložiště než Safari a záznamy se mezi nimi samy nepřenesou. Přenést je jde zálohou.</p>
+
+<h2 id="navyky">2. Zapsat návyky</h2>
+<ol><li>Dole klepni na Návyky.</li><li>Klepnutím na řádek návyk splníš, dalším klepnutím splnění zrušíš.</li><li>Na jiný den přejdeš šipkami nebo přejetím prstu.</li><li>Více dní najednou doplníš v tabulce: nahoře přepni na Měsíc.</li></ol>
+<h3>Vlastní návyky</h3>
+<ol><li>Otevři Nastavení a najdi kartu Návyky.</li><li>Klepni na Přidat návyk a přepiš název.</li><li>Vyber oblast, ke které patří, a jestli je denní, nebo týdenní.</li><li>Hvězdičkou označíš hlavní návyky. Ty se ukazují v Přehledu.</li></ol>
+<p>Smazáním návyku zmizí jeho řádek. Zapsaná historie zůstane v datech.</p>
+
+<h2 id="prehled">3. Číst Přehled a čakry</h2>
+<ul><li><b>Neurony v hlavě</b> přibývají s levelem návyků.</li><li><b>Tělo postavy</b> se řídí naměřeným procentem tuku, a to prostřední hodnotou za 7 dní. Bez měření ho řídí level. Hranice 25, 18 a 14 % jsou pro muže.</li><li><b>Sedm čaker</b> je sedm oblastí. Čím víc návyků oblasti jsi za posledních 7 dní splnil, tím silněji čakra svítí.</li><li><b>Sloupce pod postavou</b> ukazují totéž v číslech a level každé oblasti.</li></ul>
+<ol><li>Klepni na čakru nebo na sloupec. Ostatní se ztlumí a vedle se ukážou návyky té oblasti.</li><li>Tlačítkem Splnit dnes zapíšeš navržený návyk. Z čakry vyletí jiskra do neuronů.</li><li>Popis čakry vysvětlí, co oblast znamená a co ji buduje.</li><li>Dalším klepnutím na stejnou čakru se vrátíš na celek.</li></ol>
+
+<h2 id="ukoly">4. Úkoly</h2>
+<ol><li>V Přehledu napiš úkol do pole Nový úkol.</li><li>Termín je nepovinný. Úkoly s termínem jsou nahoře, prošlé červeně.</li><li>Klepni na Přidat.</li><li>Čtverečkem vlevo úkol splníš, klepnutím na text ho upravíš, křížkem smažeš.</li></ol>
+
+<h2 id="telo">5. Tělo, Garmin a váha</h2>
+<h3>Ruční zápis</h3><ol><li>Dole klepni na Tělo.</li><li>Vyber datum a vyplň jen hodnoty, které máš.</li><li>Klepni na Zapsat hodnoty.</li></ol>
+<h3>Ze souboru</h3><ol><li>V aplikaci hodinek nebo váhy stáhni data jako CSV nebo JSON.</li><li>V Tělo najdi kartu Garmin Cirqa a váha ETA a vyber soubor.</li><li>Pod tlačítkem se vypíše, kolik hodnot přibylo a které sloupce appka nepoznala.</li></ol>
+<p>Ručně zapsaná hodnota má přednost před hodnotou ze souboru. Automatické stahování z Garminu a z váhy zatím hotové není.</p>
+
+<h2 id="finance">6. Finance a práce</h2>
+<ol><li>Dole klepni na Finance.</li><li>Přepni Výdaj nebo Příjem, zadej částku a kategorii.</li><li>Klepni na Zapsat. Nahoře vidíš, kolik v měsíci zbývá.</li></ol>
+<p>Odpracované hodiny zapíšeš na stránce Návyky v části Práce. Nejdřív tam přidej projekt a jeho sazbu. Do bilance se práce nepočítá, výplatu zapiš jako příjem.</p>
+
+<h2 id="oblasti">7. Oblasti, questy a elixíry</h2>
+<ul><li><b>Level oblasti</b> roste s body za návyky.</li><li><b>Quest</b> je úkol, který potvrdí postup na další level. Objeví se, až máš dost bodů.</li><li><b>Elixír</b> je bonus za dlouhou sérii jednoho návyku.</li><li>Dole na stránce je průvodce oblastí, zatím pro Základ, Mentalitu a Duchovní.</li></ul>
+
+<h2 id="vzhled">8. Barvy a tmavý režim</h2>
+<ol><li>Otevři Nastavení, první karta je Vzhled.</li><li>Vyber režim: podle zařízení, světlý, nebo tmavý.</li><li>Vyber barvu neuronů. Náhled se změní hned.</li></ol>
+
+<h2 id="zaloha">9. Záloha a nové zařízení</h2>
+<ol><li>V Nastavení klepni na Stáhnout zálohu. Uloží se soubor <span style="overflow-wrap:anywhere">mapa-sebe-zaloha-datum.json</span>.</li><li>Ulož ho na svoje bezpečné místo.</li><li>Na novém zařízení otevři appku a v Nastavení vyber Obnovit ze souboru se zálohou.</li><li>Potvrď obnovení.</li></ol>
+<p class="poz">Zařízení se mezi sebou samy nesynchronizují. Když smažeš data prohlížeče nebo odinstaluješ appku, záznamy zmizí. Appka připomene zálohu, když je starší než 30 dní.</p>
+
+<h2 id="sdileni">10. Sdílet appku</h2>
+<div class="sd"><svg viewBox="0 0 35 35" role="img" aria-label="QR kód s odkazem na appku" shape-rendering="crispEdges"><rect width="35" height="35" fill="#fff"/><path d="M3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM11 3h1v1h-1zM16 3h1v1h-1zM19 3h1v1h-1zM20 3h1v1h-1zM21 3h1v1h-1zM22 3h1v1h-1zM23 3h1v1h-1zM25 3h1v1h-1zM26 3h1v1h-1zM27 3h1v1h-1zM28 3h1v1h-1zM29 3h1v1h-1zM30 3h1v1h-1zM31 3h1v1h-1zM3 4h1v1h-1zM9 4h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM15 4h1v1h-1zM16 4h1v1h-1zM19 4h1v1h-1zM21 4h1v1h-1zM25 4h1v1h-1zM31 4h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM9 5h1v1h-1zM12 5h1v1h-1zM13 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM19 5h1v1h-1zM21 5h1v1h-1zM22 5h1v1h-1zM25 5h1v1h-1zM27 5h1v1h-1zM28 5h1v1h-1zM29 5h1v1h-1zM31 5h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM9 6h1v1h-1zM11 6h1v1h-1zM12 6h1v1h-1zM13 6h1v1h-1zM15 6h1v1h-1zM16 6h1v1h-1zM17 6h1v1h-1zM20 6h1v1h-1zM21 6h1v1h-1zM22 6h1v1h-1zM25 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM29 6h1v1h-1zM31 6h1v1h-1zM3 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM9 7h1v1h-1zM13 7h1v1h-1zM14 7h1v1h-1zM17 7h1v1h-1zM18 7h1v1h-1zM19 7h1v1h-1zM22 7h1v1h-1zM25 7h1v1h-1zM27 7h1v1h-1zM28 7h1v1h-1zM29 7h1v1h-1zM31 7h1v1h-1zM3 8h1v1h-1zM9 8h1v1h-1zM12 8h1v1h-1zM15 8h1v1h-1zM17 8h1v1h-1zM20 8h1v1h-1zM21 8h1v1h-1zM22 8h1v1h-1zM25 8h1v1h-1zM31 8h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM11 9h1v1h-1zM13 9h1v1h-1zM15 9h1v1h-1zM17 9h1v1h-1zM19 9h1v1h-1zM21 9h1v1h-1zM23 9h1v1h-1zM25 9h1v1h-1zM26 9h1v1h-1zM27 9h1v1h-1zM28 9h1v1h-1zM29 9h1v1h-1zM30 9h1v1h-1zM31 9h1v1h-1zM11 10h1v1h-1zM15 10h1v1h-1zM19 10h1v1h-1zM20 10h1v1h-1zM21 10h1v1h-1zM22 10h1v1h-1zM3 11h1v1h-1zM5 11h1v1h-1zM6 11h1v1h-1zM8 11h1v1h-1zM9 11h1v1h-1zM10 11h1v1h-1zM13 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM21 11h1v1h-1zM25 11h1v1h-1zM28 11h1v1h-1zM30 11h1v1h-1zM31 11h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM10 12h1v1h-1zM15 12h1v1h-1zM16 12h1v1h-1zM19 12h1v1h-1zM22 12h1v1h-1zM24 12h1v1h-1zM25 12h1v1h-1zM26 12h1v1h-1zM27 12h1v1h-1zM31 12h1v1h-1zM6 13h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM10 13h1v1h-1zM12 13h1v1h-1zM16 13h1v1h-1zM19 13h1v1h-1zM23 13h1v1h-1zM25 13h1v1h-1zM27 13h1v1h-1zM29 13h1v1h-1zM30 13h1v1h-1zM3 14h1v1h-1zM4 14h1v1h-1zM5 14h1v1h-1zM8 14h1v1h-1zM10 14h1v1h-1zM13 14h1v1h-1zM16 14h1v1h-1zM17 14h1v1h-1zM18 14h1v1h-1zM21 14h1v1h-1zM26 14h1v1h-1zM27 14h1v1h-1zM31 14h1v1h-1zM4 15h1v1h-1zM7 15h1v1h-1zM9 15h1v1h-1zM12 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM20 15h1v1h-1zM24 15h1v1h-1zM28 15h1v1h-1zM29 15h1v1h-1zM3 16h1v1h-1zM5 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM12 16h1v1h-1zM13 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM22 16h1v1h-1zM25 16h1v1h-1zM29 16h1v1h-1zM30 16h1v1h-1zM31 16h1v1h-1zM6 17h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM10 17h1v1h-1zM14 17h1v1h-1zM15 17h1v1h-1zM17 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM24 17h1v1h-1zM29 17h1v1h-1zM30 17h1v1h-1zM31 17h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM11 18h1v1h-1zM16 18h1v1h-1zM21 18h1v1h-1zM23 18h1v1h-1zM24 18h1v1h-1zM25 18h1v1h-1zM30 18h1v1h-1zM4 19h1v1h-1zM5 19h1v1h-1zM7 19h1v1h-1zM8 19h1v1h-1zM9 19h1v1h-1zM10 19h1v1h-1zM12 19h1v1h-1zM13 19h1v1h-1zM21 19h1v1h-1zM24 19h1v1h-1zM26 19h1v1h-1zM27 19h1v1h-1zM28 19h1v1h-1zM30 19h1v1h-1zM6 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM21 20h1v1h-1zM23 20h1v1h-1zM26 20h1v1h-1zM28 20h1v1h-1zM29 20h1v1h-1zM30 20h1v1h-1zM3 21h1v1h-1zM6 21h1v1h-1zM9 21h1v1h-1zM10 21h1v1h-1zM12 21h1v1h-1zM14 21h1v1h-1zM15 21h1v1h-1zM18 21h1v1h-1zM19 21h1v1h-1zM20 21h1v1h-1zM21 21h1v1h-1zM26 21h1v1h-1zM27 21h1v1h-1zM29 21h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1zM12 22h1v1h-1zM13 22h1v1h-1zM18 22h1v1h-1zM20 22h1v1h-1zM23 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM26 22h1v1h-1zM29 22h1v1h-1zM4 23h1v1h-1zM5 23h1v1h-1zM6 23h1v1h-1zM7 23h1v1h-1zM8 23h1v1h-1zM9 23h1v1h-1zM12 23h1v1h-1zM13 23h1v1h-1zM15 23h1v1h-1zM16 23h1v1h-1zM20 23h1v1h-1zM21 23h1v1h-1zM23 23h1v1h-1zM24 23h1v1h-1zM25 23h1v1h-1zM26 23h1v1h-1zM27 23h1v1h-1zM28 23h1v1h-1zM29 23h1v1h-1zM11 24h1v1h-1zM13 24h1v1h-1zM14 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM23 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM29 24h1v1h-1zM30 24h1v1h-1zM31 24h1v1h-1zM3 25h1v1h-1zM4 25h1v1h-1zM5 25h1v1h-1zM6 25h1v1h-1zM7 25h1v1h-1zM8 25h1v1h-1zM9 25h1v1h-1zM11 25h1v1h-1zM12 25h1v1h-1zM16 25h1v1h-1zM19 25h1v1h-1zM20 25h1v1h-1zM22 25h1v1h-1zM23 25h1v1h-1zM25 25h1v1h-1zM27 25h1v1h-1zM28 25h1v1h-1zM30 25h1v1h-1zM3 26h1v1h-1zM9 26h1v1h-1zM11 26h1v1h-1zM14 26h1v1h-1zM15 26h1v1h-1zM19 26h1v1h-1zM21 26h1v1h-1zM23 26h1v1h-1zM27 26h1v1h-1zM28 26h1v1h-1zM30 26h1v1h-1zM3 27h1v1h-1zM5 27h1v1h-1zM6 27h1v1h-1zM7 27h1v1h-1zM9 27h1v1h-1zM12 27h1v1h-1zM13 27h1v1h-1zM14 27h1v1h-1zM15 27h1v1h-1zM17 27h1v1h-1zM20 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM25 27h1v1h-1zM26 27h1v1h-1zM27 27h1v1h-1zM29 27h1v1h-1zM3 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM7 28h1v1h-1zM9 28h1v1h-1zM11 28h1v1h-1zM12 28h1v1h-1zM13 28h1v1h-1zM15 28h1v1h-1zM16 28h1v1h-1zM17 28h1v1h-1zM19 28h1v1h-1zM23 28h1v1h-1zM24 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1zM31 28h1v1h-1zM3 29h1v1h-1zM5 29h1v1h-1zM6 29h1v1h-1zM7 29h1v1h-1zM9 29h1v1h-1zM11 29h1v1h-1zM12 29h1v1h-1zM17 29h1v1h-1zM20 29h1v1h-1zM21 29h1v1h-1zM26 29h1v1h-1zM29 29h1v1h-1zM31 29h1v1h-1zM3 30h1v1h-1zM9 30h1v1h-1zM14 30h1v1h-1zM17 30h1v1h-1zM19 30h1v1h-1zM21 30h1v1h-1zM22 30h1v1h-1zM23 30h1v1h-1zM24 30h1v1h-1zM25 30h1v1h-1zM30 30h1v1h-1zM3 31h1v1h-1zM4 31h1v1h-1zM5 31h1v1h-1zM6 31h1v1h-1zM7 31h1v1h-1zM8 31h1v1h-1zM9 31h1v1h-1zM11 31h1v1h-1zM15 31h1v1h-1zM17 31h1v1h-1zM21 31h1v1h-1zM22 31h1v1h-1zM23 31h1v1h-1zM24 31h1v1h-1zM26 31h1v1h-1zM28 31h1v1h-1zM30 31h1v1h-1z" fill="#33271a"/></svg><div><p>Naskenuj kód fotoaparátem, nebo pošli odkaz:<br><a href="https://2ahoj.github.io/SpringIsComing/">https://2ahoj.github.io/SpringIsComing/</a></p><button id="sd">Sdílet appku</button><p id="ok" role="status" style="margin:8px 0 0"></p></div></div>
+<p>Každý, komu odkaz pošleš, dostane vlastní prázdnou appku s krátkou sadou návyků. Tvoje záznamy neuvidí a ty neuvidíš jeho.</p>
+
+<h2 id="soukromi">11. Soukromí</h2>
+<ul><li>Appka nemá účet, server ani reklamu. Nic, co zapíšeš, neodesílá.</li><li>Záznamy uvidí každý, kdo má přístup k odemčenému zařízení. Zamykej ho.</li><li>Soubor se zálohou není zašifrovaný. Nikomu ho neposílej.</li><li>Průvodci na stránce Oblasti si stahují písma od Googlu. Tvoje záznamy se při tom neposílají.</li></ul>
+
+<h2 id="potize">12. Když něco nejde</h2>
+<ul><li><b>Vidím starou verzi.</b> Zavři appku úplně a otevři ji znovu s připojením k internetu. Číslo verze je nahoře pod názvem.</li><li><b>Nic se neukládá.</b> Neotvírej appku v anonymním okně. Po jeho zavření data zmizí.</li><li><b>Soubor z hodinek se nenačetl.</b> Pod tlačítkem je napsané proč. Datum musí být ve tvaru 2026-12-26 nebo 26. 12. 2026.</li><li><b>Postava se nehýbe.</b> Zařízení má zapnuté omezení pohybu.</li></ul>
+</main>
+<script src="./sdileni.js"></script>
+<script>document.getElementById("sd").addEventListener("click",function(){ sdilejAppku(function(t){ document.getElementById("ok").textContent = t; }); });</script>
+</body></html>

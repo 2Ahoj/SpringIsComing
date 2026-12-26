@@ -2,6 +2,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
+<script src="./vzhled.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mentální rozvoj — Systém</title>
 <style>
@@ -15,6 +16,8 @@
   --accent1:#9B6DC6; --accent2:#4A7FA5; --accent3:#A9822C; --accent4:#5FA65B; --accent5:#C4663E; --accent6:#7A8894;
   --font-head:'Playfair Display','Syne',serif; --font-mono:'DM Mono',monospace;
 }
+/* tmavý režim appky (data-theme nastaví vzhled.js) */
+:root[data-theme=dark] { color-scheme:dark; --bg:#17110b; --bg2:#1d150d; --bg3:#21180f; --border:#3d2f20; --border2:#4d3c29; --text:#f4e9d6; --muted:#b9a78c; --accent1:#c3a0e6; --accent2:#86b8dc; --accent3:#e9bd5c; --accent4:#8fd07f; --accent5:#f0936c; --accent6:#a9b6c2; }
 
   body {
     background: var(--bg);

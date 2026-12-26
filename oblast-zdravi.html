@@ -2,6 +2,7 @@
 <html lang="cs">
 <head>
 <meta charset="UTF-8">
+<script src="./vzhled.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Zdraví — Průvodce Životní Vitality</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400;500&family=Playfair+Display:ital,wght@0,700;1,500&display=swap" rel="stylesheet">
@@ -13,6 +14,8 @@
   --text:#2C2822; --text2:#938B7C; --text3:#B0A895;
   --mono:'DM Mono',monospace; --serif:'Cormorant Garamond',serif; --display:'Playfair Display',serif;
 }
+/* tmavý režim appky (data-theme nastaví vzhled.js) */
+:root[data-theme=dark] { color-scheme:dark; --bg:#17110b; --bg2:#1d150d; --bg3:#21180f; --surface:#21180f; --surface2:#2b1f13; --border:#3d2f20; --accent:#8fd07f; --accent2:#9fc79a; --accent3:#a5d49f; --gold:#e9bd5c; --gold2:#d9b36a; --red:#f0936c; --red2:#e0a98c; --text:#f4e9d6; --text2:#b9a78c; --text3:#a08f76; }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -97,7 +100,7 @@ nav {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(251,250,246,0.92);
+  background: var(--bg);
   backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--border);
   padding: 0 40px;

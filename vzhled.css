@@ -1,0 +1,13 @@
+/* VZHLED – písma a barvy celé appky (index.html i navod.html). Barva se mění JEN tady.
+   Režim určuje atribut data-theme na <html>, nastavuje ho vzhled.js. Písma jsou v pisma/ (OFL), nic se nestahuje odjinud. */
+@font-face{font-family:Figtree;font-weight:400 700;font-display:swap;src:url(pisma/figtree-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C4}
+@font-face{font-family:Figtree;font-weight:400 700;font-display:swap;src:url(pisma/figtree.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:Syne;font-weight:600 800;font-display:swap;src:url(pisma/syne-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C4}
+@font-face{font-family:Syne;font-weight:600 800;font-display:swap;src:url(pisma/syne.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2212}
+:root{color-scheme:light;
+  --bg:#fbfaf6; --bg-soft:#f5f1e9; --panel:#fffefb; --line:#e2d6bd; --text:#33271a; --muted:#6d5f4c; --gold:#8a6414; --edge:#b08a2e; --edge-dim:#c9b483;
+  --pole:#f7f1e4; --vyber:#f6ebd0; --scena:#f7f0df; --na-zlate:#fffdf6; --lista:rgba(251,250,246,.95); --zel:#3b7431; --cerv:#b0443f; --zastin:rgba(44,40,34,.45);
+  --fn:Syne,Figtree,system-ui,sans-serif; --f:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px)}
+:root[data-theme=dark]{color-scheme:dark;
+  --bg:#17110b; --bg-soft:#1d150d; --panel:#21180f; --line:#3d2f20; --text:#f4e9d6; --muted:#b9a78c; --gold:#e9bd5c; --edge:#c99a3f; --edge-dim:#7a6031;
+  --pole:#2b1f13; --vyber:#3a2b14; --scena:#2b1f13; --na-zlate:#1a1208; --lista:rgba(23,17,11,.95); --zel:#8fd07f; --cerv:#f0938c; --zastin:rgba(0,0,0,.6)}

@@ -1,12 +1,12 @@
 {
-  "name": "Ahoj",
-  "short_name": "Ahoj",
-  "description": "Gamifikovaný sběr dat návyků — zápis dne, streaky, XP.",
+  "name": "Mapa sebe",
+  "short_name": "Mapa sebe",
+  "description": "Návyky, úkoly, tělo a finance na jednom místě.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#FBFAF6",
-  "theme_color": "#FBFAF6",
+  "background_color": "#fbfaf6",
+  "theme_color": "#fbfaf6",
   "lang": "cs",
   "icons": [
     {
@@ -20,6 +20,20 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Zapsat návyky",
+      "url": "./index.html#zapis"
+    },
+    {
+      "name": "Zapsat výdaj",
+      "url": "./index.html#finance"
+    },
+    {
+      "name": "Zapsat měření",
+      "url": "./index.html#telo"
     }
   ]
 }

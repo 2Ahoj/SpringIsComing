@@ -5,10 +5,15 @@ var Postava = (function(){
   "use strict";
   var BUNKA_W = 220, BUNKA_H = 560, OKRAJ = 90;          /* plátno přesahuje buňku o OKRAJ */
   var KRK = [[113.5,186],[110.5,185],[110.5,184],[112.5,186],[111,186]];
+  /* tmave: [barva, jas středu, stín]; svetle: [barva, stín, světlejší]. Nová paleta = řádek sem, v Nastavení se objeví sama. */
   var PALETY = {
-    zlata:   {tmave:[[255,214,120],[255,244,214],[214,150,52]],  svetle:[[182,134,40],[176,126,38],[216,162,60]]},
-    ledova:  {tmave:[[150,214,255],[238,250,255],[72,150,214]],  svetle:[[44,112,160],[20,70,112],[92,160,204]]},
-    oblasti: {tmave:[[198,80,74],[216,118,58],[224,166,62],[95,166,91],[78,134,198],[91,127,199],[155,109,198]],
+    zlata:   {nazev:"Zlatá",   tmave:[[255,214,120],[255,244,214],[214,150,52]],  svetle:[[182,134,40],[176,126,38],[216,162,60]]},
+    ledova:  {nazev:"Ledová",  tmave:[[150,214,255],[238,250,255],[72,150,214]],  svetle:[[44,112,160],[20,70,112],[92,160,204]]},
+    smaragd: {nazev:"Smaragd", tmave:[[120,226,170],[232,255,240],[52,160,110]],  svetle:[[34,122,82],[20,92,60],[84,164,122]]},
+    fialova: {nazev:"Fialová", tmave:[[190,160,255],[244,238,255],[128,88,214]],  svetle:[[110,76,172],[80,48,140],[158,128,210]]},
+    ruzova:  {nazev:"Růžová",  tmave:[[255,160,190],[255,238,244],[214,84,132]],  svetle:[[178,62,108],[140,36,80],[214,116,154]]},
+    ohniva:  {nazev:"Ohnivá",  tmave:[[255,150,84],[255,236,210],[222,78,44]],    svetle:[[190,78,28],[160,50,20],[222,126,66]]},
+    oblasti: {nazev:"Barvy oblastí", tmave:[[198,80,74],[216,118,58],[224,166,62],[95,166,91],[78,134,198],[91,127,199],[155,109,198]],
               svetle:[[198,80,74],[216,118,58],[200,140,40],[75,146,71],[78,134,198],[91,127,199],[155,109,198]]}
   };
 
@@ -234,5 +239,5 @@ var Postava = (function(){
                sestav(); return V; },
              vzhled:function(){ return Object.assign({},V); }, zrus:zrus };
   }
-  return { pripoj:pripoj, vychozi:vychozi, figura:figura, figuraTuk:figuraTuk, TUK_HRANICE:TUK_HRANICE };
+  return { pripoj:pripoj, vychozi:vychozi, figura:figura, figuraTuk:figuraTuk, TUK_HRANICE:TUK_HRANICE, PALETY:PALETY };
 })();

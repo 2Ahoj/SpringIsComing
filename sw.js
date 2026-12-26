@@ -1,6 +1,8 @@
 /* Mapa sebe — service worker */
-var CACHE = "zjh-pwa-v58";
-var SHELL = ["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./quests.json","./postava.js","./postava.webp","./telo.js","./finance.js"];
+var CACHE = "zjh-pwa-v59";
+var SHELL = ["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./quests.json","./postava.js","./postava.webp","./telo.js","./finance.js",
+  "./vzhled.css","./vzhled.js","./prehled.css","./prehled.js","./ukoly.js","./nastaveni.js","./sdileni.js","./navod.html",
+  "./pisma/figtree.woff2","./pisma/figtree-ext.woff2","./pisma/syne.woff2","./pisma/syne-ext.woff2"];
 
 self.addEventListener("install", function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(SHELL); }));
@@ -19,7 +21,7 @@ self.addEventListener("fetch", function(e){
   if(e.request.method!=="GET") return;
   var url = new URL(e.request.url);
   var isNav = e.request.mode==="navigate";
-  var isHTML = isNav || (url.origin===self.location.origin && url.pathname.endsWith(".js")) || url.pathname.endsWith(".html") || url.pathname.endsWith("/");
+  var isHTML = isNav || (url.origin===self.location.origin && /\.(js|css|webmanifest)$/.test(url.pathname)) || url.pathname.endsWith(".html") || url.pathname.endsWith("/");
   var isData = url.pathname.indexOf("quests.json")>=0;
 
   if(isHTML || isData){
