@@ -1,6 +1,6 @@
 /* Mapa sebe — service worker */
 var CACHE = "zjh-pwa-v62";
-var SHELL = ["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./quests.json","./postava.js","./postava.webp","./telo.js","./finance.js","./finance.css","./faktury.js","./firmy.js","./elixiry.js","./elixiry.css","./veda.js","./faktura-pdf.js","./ucetnictvi.js","./zamestnani.js",
+var SHELL = ["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./quests.json","./postava.js","./postava.webp","./telo.js","./finance.js","./finance.css","./faktury.js","./firmy.js","./elixiry.js","./elixiry.css","./oblasti.js","./oblasti.css","./veda.js","./faktura-pdf.js","./ucetnictvi.js","./zamestnani.js",
   "./vzhled.css","./vzhled.js","./prehled.css","./prehled.js","./ukoly.js","./nastaveni.js","./sdileni.js","./navod.html",
   "./pisma/figtree.woff2","./pisma/figtree-ext.woff2","./pisma/syne.woff2","./pisma/syne-ext.woff2"];
 

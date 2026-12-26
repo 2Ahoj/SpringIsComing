@@ -33,7 +33,7 @@ function initPrehled(){
       '<button data-a="'+a.id+'" style="top:'+CHAKRA_Y[a.id]+'%" aria-label="'+esc(chakraByArea(a.id).cak)+', '+esc(a.name)+'"></button>'; }).join("")+
     '<div id="stit" hidden></div>';
   document.getElementById("obl").innerHTML = AREAS.map(function(a){ return '<button data-a="'+a.id+'" style="--c:'+a.color+'" aria-label="'+esc(a.name)+'"><u></u><span><b>'+esc(a.name)+'</b><i></i></span></button>'; }).join("");
-  function vyber(e){ var b = e.target.closest("[data-a]"); if(!b) return; openChakraArea = openChakraArea===b.dataset.a?null:b.dataset.a; openChakraState = null; chakraVic = false; renderOverview(); if(e.currentTarget.id==="obl") window.scrollTo(0,0); }
+  function vyber(e){ var b = e.target.closest("[data-a]"); if(!b) return; if(stranka==="oblasti"){ obVyber(b.dataset.a,true); return; } openChakraArea = openChakraArea===b.dataset.a?null:b.dataset.a; openChakraState = null; chakraVic = false; renderOverview(); if(e.currentTarget.id==="obl") window.scrollTo(0,0); }
   f.addEventListener("click",vyber); document.getElementById("obl").addEventListener("click",vyber);
   document.getElementById("sp").addEventListener("click",function(){
     var h = state.habits.filter(function(x){ return x.id===document.getElementById("sp").dataset.h; })[0]; if(!h) return;
@@ -46,7 +46,7 @@ function initPrehled(){
     var n = document.querySelector('#nav2 [data-h="'+h.id+'"]'); if(n) n.focus({preventScroll:true});
   });
   document.getElementById("view-prehled").addEventListener("click",function(e){ var b = e.target.closest("[data-jdi]"); if(!b) return; otevri(b.dataset.jdi);
-    if(b.id==="questOdkaz") document.getElementById("questCards").scrollIntoView(); });
+    if(b.id==="questOdkaz") obNaUkol(); });
 }
 var chakraVic = false;
 
@@ -59,15 +59,19 @@ function jiskra(id){
 }
 function hexA(hex,a){ return "rgba("+parseInt(hex.slice(1,3),16)+","+parseInt(hex.slice(3,5),16)+","+parseInt(hex.slice(5,7),16)+","+a.toFixed(3)+")"; }
 
+/* proužek oblastí v hlavičce, společný pro Přehled a Oblasti */
+function renderPruh(sel){
+  AREAS.forEach(function(a){ var b = document.querySelector('#obl [data-a="'+a.id+'"]'), on = sel===a.id, L = areaLevel(a.id);
+    b.style.setProperty("--g",oblastTyden(a.id).toFixed(3)); b.classList.toggle("on",on); b.setAttribute("aria-pressed",on); b.querySelector("i").textContent = "L"+L; b.setAttribute("aria-label",a.name+", level "+L); });
+}
 function renderPostava(){
   var sel = openChakraArea, tuk = teloTuk(state.telo), fig = tuk?Postava.figuraTuk(tuk.v):null, tma = Vzhled.tma();
   var z = {uroven:Math.max(1,Math.floor(playerLevel())), telo:fig, svetle:!tma, vzhled:{paleta:state.vzhled.paleta}}, stav = JSON.stringify(z);
   if(!postava) postava = Postava.pripoj(document.querySelector("#fig>.telo"),z); else if(stav!==postavaStav) postava.nastav(z);
-  postavaStav = stav;
+  postavaStav = stav; renderPruh(sel);
   AREAS.forEach(function(a){
-    var g = zare(a.id).toFixed(3), b = document.querySelector('#obl [data-a="'+a.id+'"]');
+    var g = zare(a.id).toFixed(3);
     document.querySelectorAll('#fig [data-o="'+a.id+'"]').forEach(function(e){ e.style.setProperty("--g",g); e.classList.toggle("on",sel===a.id); });
-    b.style.setProperty("--g",oblastTyden(a.id).toFixed(3)); b.classList.toggle("on",sel===a.id); b.setAttribute("aria-pressed",sel===a.id); b.querySelector("i").textContent = "L"+areaLevel(a.id); b.setAttribute("aria-label",a.name+", level "+areaLevel(a.id));
   });
   document.getElementById("fig").classList.toggle("vyb",!!sel);
   document.getElementById("aura").style.background = "linear-gradient("+AREAS.slice().reverse().map(function(a){

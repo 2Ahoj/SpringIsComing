@@ -73,13 +73,16 @@ function elxOznam(){
 }
 
 /* ---- kresba ---- */
-/* ampule: stejný tvar pro všechny, hladina = cesta k dalšímu stupni, tři rysky vpravo = dosažené stupně, zátka plná = aktivní, jen obrys = spí */
-var ELX_AMPULE = "M12.5 5V12.5C12.5 15 9 16 9 20V39.5Q9 44 13.5 44H18.5Q23 44 23 39.5V20C23 16 19.5 15 19.5 12.5V5";
+/* lahvička: každá oblast má svůj tvar; hladina = cesta k dalšímu stupni, tři rysky pod ní = dosažené stupně, zátka plná = aktivní, jen obrys = spí */
+var ELX_TVAR = {
+  zaklad:"M12.5 8V15C7 16.5 5.5 20 5.5 25V37Q5.5 41 9.5 41H22.5Q26.5 41 26.5 37V25C26.5 20 25 16.5 19.5 15V8", radost:"M12.5 8V17A12.2 12.2 0 1 0 19.5 17V8", osobnost:"M12.5 8V17L4.5 36.5Q3 41 7.5 41H24.5Q29 41 27.5 36.5L19.5 17V8",
+  laska:"M12.5 8V15C4.5 15 2 21.5 4.3 27.5C6.5 33 12 38 16 41C20 38 25.5 33 27.7 27.5C30 21.5 27.5 15 19.5 15V8", autentic:"M12.5 8V14C9.5 17 8.5 21 8.5 26C8.5 35 10.5 41 16 41S23.5 35 23.5 26C23.5 21 22.5 17 19.5 14V8",
+  mentalita:"M12.5 8V15.500L5 21V34L16 41L27 34V21L19.5 15.500V8", duchovni:"M12.5 8V14.500C11 19 3.5 23 3.5 30.500C3.5 37 9 41 16 41S28.5 37 28.5 30.500C28.5 23 21 19 19.5 14.500V8"};
 function elxLahev(oblastId, e){
-  var c = "lx"+(++elxPoradi), y = (44-(e?Math.max(e.napln,e.stupen?.16:0):0)*25).toFixed(1), s = e?e.stupen:0;
-  return '<svg class="lah'+(e&&e.aktivni?" akt":e&&s?" spi":"")+'" viewBox="0 0 32 48" aria-hidden="true"><clipPath id="'+c+'"><path d="'+ELX_AMPULE+'Z"/></clipPath><path class="sklo" d="'+ELX_AMPULE+'Z"/>'+
-    (e&&(e.napln||s)?'<g clip-path="url(#'+c+')"><path class="tek" d="M8 '+y+'H24V45H8Z"/><path class="hla" d="M8 '+y+'H24"/></g>':"")+
-    '<path class="obr" d="'+ELX_AMPULE+'M10.8 4.6H21.2"/>'+(s?'<rect class="zat" x="13" y=".6" width="6" height="4" rx="1"/>':"")+'<path class="lesk" d="M12 21.5V37"/>'+[37,30,23].map(function(v,i){ return '<path class="rys'+(i<s?" ma":"")+'" d="M26 '+v+'h4"/>'; }).join("")+'</svg>';
+  var c = "lx"+(++elxPoradi), y = (41-(e?Math.max(e.napln,e.stupen?.16:0):0)*24).toFixed(1), s = e?e.stupen:0, t = ELX_TVAR[oblastId]||ELX_TVAR.zaklad;
+  return '<svg class="lah'+(e&&e.aktivni?" akt":e&&s?" spi":"")+'" viewBox="0 2 32 45" aria-hidden="true"><clipPath id="'+c+'"><path d="'+t+'Z"/></clipPath><path class="sklo" d="'+t+'Z"/>'+
+    (e&&(e.napln||s)?'<g clip-path="url(#'+c+')"><path class="tek" d="M0 '+y+'H32V42H0Z"/><path class="hla" d="M0 '+y+'H32"/></g>':"")+
+    '<path class="obr" d="'+t+'M10.8 7.6H21.2"/>'+(s?'<rect class="zat" x="13" y="3.2" width="6" height="4.2" rx="1"/>':"")+'<path class="lesk" d="M11.3 25V34"/>'+[8,13.5,19].map(function(v,i){ return '<path class="rys'+(i<s?" ma":"")+'" d="M'+v+' 45.200h5"/>'; }).join("")+'</svg>';
 }
 function elxDny(n){ return n===1?"1 splněný den":n<5?n+" splněné dny":n+" splněných dní"; }
 function elxStav(e){
@@ -99,14 +102,17 @@ var ELX_DUKAZ = {silny:"silné důkazy", stredni:"střední důkazy", slaby:"sla
 function elxZdroj(z){ return '<a href="'+esc(z.u)+'" target="_blank" rel="noopener">'+esc(z.n)+'</a>'; }
 function elxDetail(e){
   var h = e.h, v = elxVeda(h.id), o = VEDA.oblasti[h.area];
-  return '<div class="ld"><p>'+esc(elxVeta(e))+'</p>'+(e.dalsi?'<div class="lp"><i style="width:'+Math.round(e.napln*100)+'%"></i></div>':"")+
-    (v ? '<p>'+esc(v.dopad)+'</p><h4>Vědec <small>'+esc(o.vedec.obor)+", "+ELX_DUKAZ[v.dukaz]+'</small></h4><p>'+esc(v.veda)+'</p><p class="zd">'+[v.zdroj].concat(v.dalsi||[]).map(elxZdroj).join("<br>")+'</p><h4>Odborník z praxe <small>'+esc(o.odbornik.obor)+'</small></h4><p>'+esc(v.praxe)+'</p>'+(v.pozor?'<p class="po"><b>Pozor:</b> '+esc(v.pozor)+'</p>':"")
+  return '<div class="ld"><p>'+esc(elxVeta(e))+'</p><p class="dr">'+esc(elxCisla(h))+'</p>'+(e.dalsi?'<div class="lp"><i style="width:'+Math.round(e.napln*100)+'%"></i></div>':"")+
+    (habitMotiv(h)?'<p class="cit">„'+esc(habitMotiv(h))+'“</p>':"")+(v ? '<p>'+esc(v.dopad)+'</p><h4>Vědec <small>'+esc(o.vedec.obor)+", "+ELX_DUKAZ[v.dukaz]+'</small></h4><p>'+esc(v.veda)+'</p><p class="zd">'+[v.zdroj].concat(v.dalsi||[]).map(elxZdroj).join("<br>")+'</p><h4>Odborník z praxe <small>'+esc(o.odbornik.obor)+'</small></h4><p>'+esc(v.praxe)+'</p>'+(v.pozor?'<p class="po"><b>Pozor:</b> '+esc(v.pozor)+'</p>':"")
        : '<p>Vlastní návyk zatím nemá rozbor od vědce. Elixír se plní stejně jako ostatní.</p>')+
     (isDone(todayISO(),h.id)?'<p class="dr">Dnešek je zapsaný.</p>':'<button class="spl" data-davka="'+esc(h.id)+'">Dnes splněno</button>')+(v?'<p class="dr">'+ELX_AI+'</p>':"")+'</div>';
 }
+/* posledních 7 dní, dnešek vpravo */
+function elxTyden(h){ var n = 0, t = ""; for(var k=6;k>=0;k--){ var m = isDone(shiftDate(todayISO(),-k),h.id); if(m) n++; t += '<i'+(m?' class="ma"':"")+'></i>'; } return '<span class="tyd" role="img" aria-label="Za 7 dní splněno '+n+'×">'+t+'</span>'; }
+function elxCisla(h){ var n = 0, s = habitStreak(h); for(var k=0;k<30;k++) if(isDone(shiftDate(todayISO(),-k),h.id)) n++; return "Za 30 dní splněno "+n+"×. "+(s?"Série "+obSerie(h,s)+", ":"Série teď neběží, ")+"rekord "+obSerie(h,Math.max(s,longestStreak(h)))+"."; }
 function elxRadky(id){
   return elxOblast(id).map(function(e){ var o = elxOtevreny===e.h.id;
-    return '<div class="lr" style="--c:'+oblast(id).color+'"><button data-elx="'+esc(e.h.id)+'" aria-expanded="'+o+'">'+elxLahev(id,e)+'<span><b>'+esc(elxJmeno(e.h))+'</b><small>'+esc(e.h.name)+': '+esc(elxStav(e))+'</small></span></button>'+(o?elxDetail(e):"")+'</div>'; }).join("");
+    return '<div class="lr" style="--c:'+oblast(id).color+'"><button data-elx="'+esc(e.h.id)+'" aria-expanded="'+o+'">'+elxLahev(id,e)+'<span><b>'+esc(elxJmeno(e.h))+'</b><small>'+esc(e.h.name)+': '+esc(elxStav(e))+'</small>'+elxTyden(e.h)+'</span></button>'+(o?elxDetail(e):"")+'</div>'; }).join("");
 }
 /* Přehled: pod každou čakrou nejsilnější elixír oblasti, po výběru oblasti všechny */
 function renderElixiry(){
@@ -119,7 +125,7 @@ function renderElixiry(){
 }
 function renderElixiryOblasti(){
   var o = VEDA.oblasti[selArea];
-  document.getElementById("elixirBar").innerHTML = elxRadky(selArea)||'<div class="note">V této oblasti zatím nemáš návyk.</div>';
+  document.getElementById("elixirBar").innerHTML = elxRadky(selArea)||'<p class="dr">V této oblasti zatím nemáš návyk. Přidáš ho v Nastavení.</p>';
   document.getElementById("vedaOblast").innerHTML = '<h4>Vědec <small>'+esc(o.vedec.obor)+'</small></h4><p>'+esc(o.vedec.text)+'</p><p class="zd">'+elxZdroj(o.zdroj)+'</p><h4>Odborník z praxe <small>'+esc(o.odbornik.obor)+'</small></h4><p>'+esc(o.odbornik.text)+'</p><p class="dr">'+ELX_AI+'</p>';
 }
 function initElixiry(){

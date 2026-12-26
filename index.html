@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="./vzhled.css">
 <link rel="stylesheet" href="./prehled.css">
 <link rel="stylesheet" href="./elixiry.css">
+<link rel="stylesheet" href="./oblasti.css">
 <link rel="stylesheet" href="./finance.css">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
@@ -115,56 +116,6 @@
   .habit.done .hname{color:var(--text)}
   .habit .hstreak{font-family:var(--f);font-size:12.5px;color:var(--muted)}
   .habit .hstreak.hot{color:var(--gold)}
-  /* M0b — statistiky vytrvalosti v Oblastech */
-  /* M8 — myšlenková mapa oblasti */
-  #mindMap{margin:8px 0 4px}
-  .sf-fl{color:var(--edge);display:inline-flex;align-items:center;vertical-align:-2px}
-  .al-box .sf-fl{color:var(--gold)}
-  .al-box .sf-fl svg{width:17px;height:17px}
-  .mm-wrap{position:relative;width:100%;max-width:332px;margin:0 auto;aspect-ratio:1/1}
-  .mm-wrap::before{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-    width:82%;height:82%;border-radius:50%;pointer-events:none;
-    background:radial-gradient(circle, color-mix(in srgb,var(--c) 11%,transparent) 0%, transparent 66%)}
-  .mm-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-  .mm-lines path{fill:none;stroke:var(--c);stroke-width:.5;opacity:.3;stroke-linecap:round}
-  .mm-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;
-    width:33%;height:33%;border-radius:50%;display:flex;align-items:center;justify-content:center;
-    text-align:center;font-family:var(--fn);font-size:15px;color:var(--text);line-height:1.12;padding:6px;
-    background:radial-gradient(circle at 50% 42%, var(--panel) 0%, color-mix(in srgb,var(--c) 13%,var(--panel)) 58%, color-mix(in srgb,var(--c) 22%,var(--panel)) 100%);
-    border:1px solid color-mix(in srgb,var(--gold) 42%,transparent);
-    box-shadow:0 0 26px color-mix(in srgb,var(--c) 20%,transparent),
-      inset 0 0 22px color-mix(in srgb,var(--c) 12%,var(--panel)),
-      0 4px 16px rgba(44,40,34,.06)}
-  .mm-node{position:absolute;transform:translate(-50%,-50%);background:none;border:none;cursor:pointer;
-    padding:0;width:0;height:0;-webkit-tap-highlight-color:transparent}
-  .mm-dot{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:13px;height:13px;border-radius:50%;
-    background:radial-gradient(circle at 50% 42%, #FFF 0%, var(--c) 64%, color-mix(in srgb,var(--c) 55%,transparent) 100%);
-    box-shadow:0 0 5px color-mix(in srgb,var(--c) 45%,transparent);transition:all .25s ease}
-  .mm-node.glow .mm-dot{width:15px;height:15px;
-    background:radial-gradient(circle at 50% 42%, #FFF 0%, var(--c) 46%);
-    box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 20%,transparent),0 0 13px var(--c)}
-  .mm-node.sel .mm-dot{transform:translate(-50%,-50%) scale(1.32);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 28%,transparent),0 0 12px var(--c)}
-  .mm-lbl{position:absolute;left:50%;top:13px;transform:translateX(-50%);text-align:center;
-    font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.15;pointer-events:none;
-    width:82px;white-space:normal;letter-spacing:.01em}
-  .mm-node.glow .mm-lbl{color:var(--c)}
-  .mm-node.sel .mm-lbl{color:var(--text)}
-  /* detail návyku */
-  #habitDetail{margin:6px 0 16px}
-  .hd-hint{text-align:center;font-size:13px;color:var(--muted);font-style:italic;padding:10px 12px}
-  .hd-card{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--c);border-radius:13px;padding:14px 15px}
-  .hd-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:9px}
-  .hd-nm{font-family:var(--fn);font-size:16px;color:var(--text)}
-  .hd-str{font-family:var(--f);font-size:13px;color:var(--muted);white-space:nowrap}
-  .hd-motiv{font-size:13.5px;font-style:italic;color:var(--text);line-height:1.5;margin-bottom:9px}
-  .hd-impact{background:var(--bg-soft);border-radius:10px;padding:10px 12px;margin-bottom:9px;display:flex;flex-direction:column}
-  .hd-itxt{font-size:13.5px;color:var(--text);line-height:1.5}
-  .hd-more{align-self:flex-end;margin-top:8px;background:none;border:none;color:var(--c);font-family:var(--f);
-    font-size:13px;letter-spacing:.02em;cursor:pointer;padding:2px 0;font-weight:600}
-  .hd-more:active{opacity:.6}
-  .hd-il{font-family:var(--f);font-size:12px;color:var(--c);margin-bottom:4px}
-  .hd-nums{font-size:13px;color:var(--muted);font-family:var(--f)}
-  .hd-nums b{color:var(--text)}
   .badge{font-family:var(--f);font-size:11px;color:var(--muted);
     border:1px solid var(--line);border-radius:5px;padding:2px 5px}
   .badge.ok{color:var(--gold);border-color:var(--edge-dim)}
@@ -183,25 +134,9 @@
   /* ===== Přehled ===== */
   .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
   .card h3{font:700 17px/1.25 var(--fn);color:var(--muted);margin-bottom:10px}
-  .streakRow{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);
-    font-size:13.5px}
-  .streakRow:last-child{border-bottom:none}
-  .streakRow b{font-family:var(--f);font-weight:500;color:var(--gold)}
 
   /* oblasti × měsíce */
   #areaChartWrap,#workChartWrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
-  #yearChart{display:flex;gap:12px;min-width:min-content;align-items:flex-end}
-  .mg{display:flex;flex-direction:column;align-items:center;gap:5px}
-  .mg-cols{display:flex;align-items:flex-end;gap:2px;height:96px}
-  .mg-bar{width:8px;border-radius:2px 2px 0 0;opacity:.85;min-height:2px}
-  .mg.cur .mg-bar{box-shadow:0 0 6px rgba(201,169,78,.3)}
-  .mg-name{font-family:var(--f);font-size:11px;color:var(--muted);}
-  .mg.cur .mg-name{color:var(--gold)}
-  #areaLegend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px;padding-top:10px;
-    border-top:1px solid var(--line)}
-  #areaLegend span{font-family:var(--f);font-size:12px;color:var(--muted);
-    display:flex;align-items:center;gap:5px}
-  #areaLegend i{width:8px;height:8px;border-radius:50%;display:inline-block}
   .tr{font-size:11px;color:var(--muted)}
   .tr.up{color:var(--zel)}
   .tr.dn{color:var(--cerv)}
@@ -221,57 +156,11 @@
   .pt-tot span{text-align:right;color:var(--gold)}
   .pt-tot span:first-child{text-align:left;color:var(--text);font-family:var(--f);font-weight:700;font-size:13px}
 
-  /* ===== Oblasti ===== */
-  #areaChips{display:flex;gap:7px;overflow-x:auto;-webkit-overflow-scrolling:touch;
-    padding-bottom:8px;margin-bottom:10px;scrollbar-width:none}
-  #areaChips::-webkit-scrollbar{display:none}
-  .chip{flex:none;display:flex;align-items:center;gap:7px;padding:9px 13px;
-    background:var(--panel);border:1px solid var(--line);border-radius:99px;
-    font-family:var(--f);font-size:12.5px;color:var(--muted);cursor:pointer;white-space:nowrap}
-  .chip i{width:8px;height:8px;border-radius:50%;display:inline-block}
-  .chip.on{color:var(--text);border-color:var(--edge);background:var(--vyber)}
-  #areaLive{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-  .al-box{flex:1;min-width:96px;background:var(--bg-soft);border:1px solid var(--line);
-    border-radius:12px;padding:10px 12px}
-  .al-box .v{font-family:var(--f);font-size:16px;color:var(--gold)}
-  .al-box .l{font-family:var(--f);font-size:11px;color:var(--muted);margin-top:3px}
-  #areaFrameWrap{position:relative;border:1px solid var(--line);border-radius:14px;
-    overflow:hidden;background:var(--pole);height:calc(100vh - 320px);min-height:420px}
-  #areaFrame{width:100%;height:100%;border:none;display:block;background:var(--pole)}
-  #areaEmpty{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;
-    justify-content:center;gap:10px;text-align:center;padding:24px}
-  #areaEmpty.show{display:flex}
-  #areaEmpty .ae-icon{font-size:34px;color:var(--edge-dim)}
-  #areaEmpty .ae-t{font-family:var(--fn);font-size:16px;color:var(--gold)}
-  #areaEmpty .ae-s{font-family:var(--f);font-size:12px;color:var(--muted);
-    line-height:1.7;max-width:300px}
-
   #workYearNav,#workMonNav{display:flex;align-items:center;gap:8px}
   #workYearNav b,#workMonNav b{font-family:var(--f);font-size:13px;color:var(--gold);font-weight:500}
   .ybtn{background:var(--panel);border:1px solid var(--line);color:var(--text);
     border-radius:7px;width:26px;height:26px;cursor:pointer;font-size:13.5px;line-height:1}
   .ybtn:disabled{opacity:.3;cursor:default}
-
-  /* dnešní impuls (kyblík M1) — podsvícené ikonky → rozbalí se */
-  #impuls{margin-top:16px;text-align:center}
-  .imp-lbl{font-family:var(--f);font-size:12.5px;color:var(--muted);margin-bottom:9px}
-  .imp-strip{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-  .imp-i{position:relative;width:46px;height:46px;border-radius:50%;border:none;background:none;cursor:pointer;
-    display:flex;align-items:center;justify-content:center;color:var(--c);z-index:0;
-    -webkit-tap-highlight-color:transparent;transition:transform .12s}
-  .imp-i::before{content:"";position:absolute;inset:3px;border-radius:50%;z-index:-1;
-    background:radial-gradient(circle, color-mix(in srgb,var(--c) 32%,transparent) 0%, transparent 68%)}
-  .imp-i svg{filter:drop-shadow(0 0 3px color-mix(in srgb,var(--c) 50%,transparent))}
-  .imp-i:active{transform:scale(.9)}
-  .imp-i.sel::before{background:radial-gradient(circle, color-mix(in srgb,var(--c) 48%,transparent) 0%, transparent 70%)}
-  .imp-i.sel{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--c) 42%,transparent) inset}
-  .imp-det{margin-top:14px;background:var(--bg-soft);border-radius:13px;padding:14px 15px;text-align:left;animation:elrIn .22s ease}
-  .imp-det-head{display:flex;align-items:center;gap:8px;font-family:var(--fn);font-size:16px;color:var(--text);margin-bottom:11px}
-  .imp-det-ico{color:var(--c);display:inline-flex}
-  .imp-det-arr{color:var(--muted);margin:0 1px}
-  .imp-sec{font-size:13.5px;color:var(--text);line-height:1.5;margin-bottom:10px}
-  .imp-sec:last-child{margin-bottom:0}
-  .imp-sl{font-family:var(--f);font-size:12px;color:var(--c);margin-bottom:3px}
   @keyframes elrIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
   .ch-detail{margin-top:12px;padding-top:12px}
   .ch-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
@@ -298,36 +187,6 @@
   .ch-builds{font-size:13px;color:var(--muted);line-height:1.6;margin-top:10px;padding-top:10px;
     border-top:1px solid var(--line)}
   .ch-builds b{color:var(--gold)}
-
-  /* graf oblastí: level + rozvoj */
-  #areaLevelChart{display:flex;gap:6px;align-items:flex-end;justify-content:space-between;
-    padding-top:6px}
-  .alc-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
-  .alc-lvl{font-family:var(--f);font-size:12.5px;color:var(--gold);white-space:nowrap}
-  .alc-lock{font-size:11px}
-  .alc-bar-wrap{display:flex;align-items:flex-end;height:128px}
-  .alc-bar{width:26px;border-radius:5px 5px 0 0;position:relative;overflow:hidden;opacity:.9}
-  .alc-prog{position:absolute;left:0;right:0;bottom:0;background:rgba(255,255,255,.28)}
-  .alc-name{font-family:var(--f);font-size:11px;color:var(--muted);
-    text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
-
-  /* quest karty */
-  .q-card h3{display:flex;align-items:center;gap:7px}
-  .q-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
-  .q-status{font-family:var(--f);font-size:12px;color:var(--muted);
-    margin-bottom:10px;line-height:1.5}
-  .q-status.ready{color:var(--gold)}
-  .q-status.done{color:var(--zel)}
-  .q-opt{display:flex;align-items:center;gap:10px;padding:10px;background:var(--pole);
-    border:1px solid var(--line);border-radius:10px}
-  .q-opt-body{flex:1;min-width:0}
-  .q-t{font-size:13.5px;font-weight:700;margin-bottom:2px}
-  .q-d{font-family:var(--f);font-size:12px;color:var(--muted);line-height:1.5}
-  .q-done{flex:none;font-family:var(--f);font-size:12.5px;background:var(--panel);
-    color:var(--gold);border:1px solid var(--edge-dim);border-radius:8px;padding:8px 12px;cursor:pointer}
-  .q-done:active{background:var(--gold);color:var(--na-zlate)}
-  .q-or{text-align:center;font-family:var(--f);font-size:11px;color:var(--muted);
-    padding:6px 0}
 
   /* firmy — vodorovné pruhy peněz */
   .fbars{display:flex;flex-direction:column;gap:9px}
@@ -413,16 +272,9 @@
   .spDot{width:8px;height:8px;border-radius:50%;flex:none;border:1.5px solid var(--line)}
   .spDot.on{background:var(--gold);border-color:var(--gold)}
   .spName{flex:1;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .sp-nm{font-family:var(--f);font-size:12.5px;color:var(--muted);white-space:nowrap;display:inline-flex;align-items:center;gap:3px}
-  .sp-nm .sf{color:var(--edge);display:inline-flex}
-  .sp-sep{margin:0 2px}
-  .sp-rk{font-family:var(--f);font-size:12.5px;color:var(--gold);font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
   .spRow.zero{opacity:.5}
   .spRow.zero .sp-nm,.spRow.zero .sp-nm .sf{color:var(--muted)}
   .spRow.rec .spName{color:var(--gold)}
-  .sp-more{display:block;margin:12px auto 2px;background:none;border:1px solid var(--line);color:var(--muted);
-    font-family:var(--f);font-size:13px;letter-spacing:.03em;padding:7px 16px;border-radius:20px;cursor:pointer;transition:all .2s}
-  .sp-more:active{transform:scale(.97)}
   .toRec{color:var(--muted);font-size:12px}
   .spBar{height:4px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:6px}
   .spBar div{height:100%;border-radius:99px;opacity:.85}
@@ -465,7 +317,6 @@
   a.btn{display:block;text-decoration:none}
   .btn{font-size:14.5px;min-height:44px}
   .card h3{color:var(--text)}
-  #questCards{scroll-margin-top:70px}
   .set-h select{flex:1 1 92px;max-width:none}
   /* menší písmo v poli = iPhone při psaní přiblíží stránku */
   input,select,textarea{font-size:16px!important}
@@ -690,38 +541,17 @@
 
   <!-- ============ OBLASTI ============ -->
   <section class="view" id="view-oblasti">
-    <div id="areaChips"></div>
-    <div id="areaLive"></div>
-    <div id="mindMap"></div>
-    <div id="habitDetail"></div>
-    <div id="questCards"></div>
-    <div class="card">
-      <h3>Elixíry oblasti</h3>
-      <div id="elixirBar"></div>
-      <div id="impuls"></div>
-    </div>
-    <div class="card"><h3>Vědec a odborník</h3><div id="vedaOblast"></div></div>
-    <div class="card">
-      <h3>Level oblastí</h3>
-      <div id="areaLevelChart"></div>
-      <div class="note" style="margin-top:4px">Vyšší sloupec = vyšší level oblasti. ⏳ = čeká na splnění questu.</div>
-    </div>
-    <div class="card">
-      <h3 id="yearTitle">Rok · oblasti po měsících</h3>
-      <div id="areaChartWrap"><div id="yearChart"></div></div>
-      <div id="areaLegend"></div>
-    </div>
-    <div class="card">
-      <h3>Série · aktuální a rekord (ve dnech)</h3>
-      <div id="streaksPro"></div>
-    </div>
-    <p class="note" id="pruvodceN">Průvodce níže je starší text a neprošel kontrolou podle studií. Když se rozchází s Vědcem, platí Vědec.</p>
-    <div id="areaFrameWrap">
-      <iframe id="areaFrame" title="Průvodce oblastí"></iframe>
-      <div id="areaEmpty">
-        <div class="ae-icon">✦</div>
-        <div class="ae-t">Průvodce této oblasti teprve vznikne</div>
-        <div class="ae-s">Zatím je hotový Základ, Mentalita a Duchovní.</div>
+    <div id="ob">
+      <div class="obs">
+        <div class="obk" id="obHlava"></div>
+        <div class="obk" id="questCards"></div>
+        <div class="obk" id="obNavyky"><h3>Návyky a jejich elixíry</h3><div id="elixirBar"></div></div>
+      </div>
+      <div class="obs">
+        <div class="obk" id="obVyvoj"></div>
+        <div class="obk"><h3>Vědec a odborník</h3><div id="vedaOblast"></div></div>
+        <div class="obk" id="obTradice"></div>
+        <div class="obk" id="obPruvodce"><h3>Podrobný průvodce</h3><p class="dr">Starší text, neprošel kontrolou podle studií. Když se rozchází s Vědcem, platí Vědec.</p><button id="pruvodceB">Otevřít průvodce</button></div>
       </div>
     </div>
   </section>
@@ -829,6 +659,7 @@
   <div class="fab"><button class="btn" id="fakZavri">Zavřít bez uložení</button><button class="btn gold" id="fakUloz">Uložit fakturu</button></div>
 </div></div>
 
+<div id="pruvodce" role="dialog" aria-modal="true" aria-labelledby="pruvodceT" hidden><div><b id="pruvodceT"></b><button id="pruvodceX" aria-label="Zavřít průvodce">×</button></div></div>
 <div id="toast" role="status"></div>
 
 <nav>
@@ -851,6 +682,7 @@
 <script src="./ukoly.js"></script>
 <script src="./veda.js"></script>
 <script src="./elixiry.js"></script>
+<script src="./oblasti.js"></script>
 <script src="./prehled.js"></script>
 <script src="./sdileni.js"></script>
 <script src="./nastaveni.js"></script>
@@ -1247,18 +1079,6 @@ function weekKey(iso){
   d.setDate(d.getDate()-day);
   return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
 }
-/* M0b — agregovaná statistika návyku: úspěšnost v oknech + série + brzda */
-function habitStats(h){
-  var today=todayISO();
-  function ratio(days){
-    var done=0;
-    for(var k=0;k<days;k++){ if(isDone(shiftDate(today,-k), h.id)) done++; }
-    return {done:done, total:days, pct:Math.round(done/days*100)};
-  }
-  var info=habitStreakInfo(h);
-  return { d30:ratio(30), d90:ratio(90), d365:ratio(365),
-    streak:info.streak, braked:info.braked, best:longestStreak(h), brakeable:!!BRAKE_HABITS[h.id] };
-}
 function weekCounts(hid){
   var counts = {};
   for(var date in state.records){
@@ -1277,20 +1097,6 @@ function weeklyStreak(h){
   while((counts[wk]||0) >= target){ s++; wk = weekKey(shiftDate(wk,-7)); }
   return s;
 }
-/* streak týdenního návyku ve DNECH pro jednotný přehled:
-   splněné_týdny × 7 + (plnění_tento_týden / cíl) × 7  (aktuální týden jako zlomek) */
-function weeklyStreakDays(h){
-  var target = Math.max(1, +h.weeklyTarget||1);
-  var weeks = weeklyStreak(h);
-  var thisW = Math.min(target, thisWeekCount(h.id));
-  var partial = (thisW/target)*7;
-  return Math.round(weeks*7 + partial);
-}
-/* rekord týdenního návyku ve dnech = nejdelší série týdnů × 7 */
-function weeklyRecordDays(h){
-  return longestStreak(h)*7;
-}
-
 /* =====================================================================
    XP & LEVELY PER OBLAST  (10letý horizont → L100)
    ---------------------------------------------------------------------
@@ -1973,56 +1779,6 @@ function dayOfYear(){
   return Math.floor((d-s)/86400000);
 }
 /* jemné line-art ikony krátkých činů (ladí s appkou) */
-var SA_ICON = {
-  spanek:        '<path d="M20.5 15A8.2 8.2 0 1 1 9 3.5 6.6 6.6 0 0 0 20.5 15Z"/>',                 /* měsíc */
-  "h-otuzovani": '<path d="M12 2.5v19M4 7.2 20 16.8M20 7.2 4 16.8"/>',                                /* vločka */
-  "h-pust":      '<path d="M4.5 10h15"/><path d="M6 10a6 6 0 0 0 12 0"/>'                             /* miska */
-};
-function saIcon(id){
-  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="15" height="15">'+(SA_ICON[id]||"")+'</svg>';
-}
-function saIconBig(id){
-  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">'+(SA_ICON[id]||"")+'</svg>';
-}
-var selImpuls = null;
-function renderImpuls(){
-  var el=document.getElementById("impuls");
-  if(!el) return;
-  var imp=activeImpulses();
-  if(!imp.length){ el.innerHTML=""; selImpuls=null; return; }  /* bez efektu schováno */
-  var icons=imp.map(function(o){
-    var a=AREAS.filter(function(x){return x.id===o.area;})[0];
-    var col=a?a.color:"var(--gold)";
-    return '<button class="imp-i'+(selImpuls===o.id?" sel":"")+'" data-id="'+esc(o.id)+'" '+
-      'title="'+esc(o.label)+'" style="--c:'+col+'">'+saIconBig(o.id)+'</button>';
-  }).join("");
-  el.innerHTML='<div class="imp-lbl">Dnešní impuls</div><div class="imp-strip">'+icons+'</div>'+impDetailHTML();
-  el.querySelectorAll(".imp-i").forEach(function(b){
-    b.addEventListener("click", function(){
-      var id=b.getAttribute("data-id");
-      selImpuls = (selImpuls===id) ? null : id;   /* toggle jako elixíry */
-      renderImpuls();
-    });
-  });
-}
-function impDetailHTML(){
-  if(!selImpuls) return "";
-  var o=activeImpulses().filter(function(x){return x.id===selImpuls;})[0]; if(!o) return "";
-  var a=AREAS.filter(function(x){return x.id===o.area;})[0];
-  var col=a?a.color:"var(--gold)";
-  var cfg=SHORT_ACTS[o.id]; var decay=cfg?cfg.decay:1;
-  var dstr = decay===1 ? "1 den" : (decay+" dny");
-  var gam="Krátký čin s okamžitým dopadem — dnešním splněním rozzáříš oblast "+(a?a.name:o.area)+
-          " a nakrátko zvedneš svůj aktuální stav (impuls opadá za "+dstr+").";
-  var impact=dopad(o.id)||"";
-  return '<div class="imp-det" style="--c:'+col+'">'+
-    '<div class="imp-det-head"><span class="imp-det-ico">'+saIconBig(o.id)+'</span>'+esc(o.label)+
-      '<span class="imp-det-arr">→</span><b style="color:'+col+'">'+(a?esc(a.name):o.area)+'</b></div>'+
-    '<div class="imp-sec"><div class="imp-sl">Gamifikace · za co to je</div>'+esc(gam)+'</div>'+
-    (impact?'<div class="imp-sec"><div class="imp-sl">Reálný dopad</div>'+esc(impact)+'</div>':'')+
-  '</div>';
-}
-
 function renderChakraDetail(){
   var box = document.getElementById("chakraDetail");
   if(!box) return;
@@ -2077,116 +1833,7 @@ function renderChakraDetail(){
   });
 }
 
-/* ---- Graf oblastí: level + rozvoj (co pěstuješ, co zanedbáváš) ---- */
-function renderAreaLevelChart(){
-  var levels = AREAS.map(function(a){ return areaLevel(a.id); });
-  var maxL = Math.max.apply(null, levels.concat([1]));
-  var html = AREAS.map(function(a){
-    var L = areaLevel(a.id);
-    var prog = areaLevelProgress(a.id);
-    var pending = areaQuestPending(a.id);
-    var h = 20 + (L/maxL)*104; /* min výška ať je vidět i L1 */
-    return '<div class="alc-col">'+
-      '<div class="alc-lvl">L'+L+(pending?' <span class="alc-lock">⏳</span>':'')+'</div>'+
-      '<div class="alc-bar-wrap">'+
-        '<div class="alc-bar" style="height:'+h+'px;background:'+a.color+'">'+
-          '<div class="alc-prog" style="height:'+Math.round(prog*100)+'%"></div>'+
-        '</div>'+
-      '</div>'+
-      '<div class="alc-name">'+esc(a.name.split(" ")[0])+'</div></div>';
-  }).join("");
-  document.getElementById("areaLevelChart").innerHTML = html;
-}
-
-/* ---- Quest karty: pod každou oblastí dvě volby, po splnění odemkne level ---- */
-function renderQuestCards(){
-  var box = document.getElementById("questCards");
-  if(!window.QUESTS){ box.innerHTML = ""; return; }
-  var cards = AREAS.map(function(a){
-    var L = areaLevel(a.id);
-    /* zobraz JEN questy, které jsou teď ke splnění (máš dost XP, čeká na quest) */
-    if(!areaQuestPending(a.id)) return "";
-    var qs = areaQuests(a.id);
-    if(!qs) return "";
-    var statusLine = '<div class="q-status ready">⏳ Máš dost aury na L'+(L+1)+' — splň quest pro postup!</div>';
-    var opts = qs.map(function(q,idx){
-      return '<div class="q-opt" data-a="'+a.id+'" data-l="'+L+'" data-i="'+idx+'">'+
-        '<div class="q-opt-body"><div class="q-t">'+esc(q.t)+'</div>'+
-        '<div class="q-d">'+esc(q.d)+'</div></div>'+
-        '<button class="q-done" data-a="'+a.id+'" data-l="'+L+'">Hotovo</button>'+
-        '</div>';
-    }).join('<div class="q-or">nebo</div>');
-    return '<div class="card q-card" style="border-left:3px solid '+a.color+'">'+
-      '<h3><span class="q-dot" style="background:'+a.color+'"></span>'+esc(a.name)+' · L'+L+'</h3>'+
-      statusLine + opts + '</div>';
-  }).filter(function(s){ return s; });
-
-  if(cards.length===0){
-    box.innerHTML = '<div class="card" style="text-align:center;padding:22px 16px">'+
-      '<div style="font-size:22px;margin-bottom:6px">🌱</div>'+
-      '<div style="font-weight:600;color:var(--text)">Teď nemáš žádný quest ke splnění</div>'+
-      '<div class="note" style="margin-top:4px">Sbírej auru plněním návyků — až budeš mít dost, quest se tu objeví.</div></div>';
-    return;
-  }
-  var header = '<div class="card" style="padding-bottom:10px">'+
-    '<h3>Questy ke splnění</h3>'+
-    '<div class="note" style="margin-top:2px">Máš dost aury — splň quest a odemkni další level. Ostatní oblasti zatím sbírají auru.</div></div>';
-  box.innerHTML = header + cards.join("");
-}
-document.getElementById("questCards").addEventListener("click", function(ev){
-  var btn = ev.target.closest(".q-done");
-  if(!btn) return;
-  var areaId = btn.getAttribute("data-a");
-  var L = +btn.getAttribute("data-l");
-  var aName = (AREAS.filter(function(a){return a.id===areaId;})[0]||{}).name||"";
-  if(!confirm("Označit quest pro „"+aName+"“ (level "+L+") jako splněný? Odemkne se postup na další level.")) return;
-  completeQuest(areaId, L);
-  var pending = areaQuestPending(areaId);
-  renderOblasti();
-  toast(pending ? "🎉 Level "+(L+1)+" odemčen v: "+aName : "✓ Quest L"+L+" splněn — sbírej auru na postup");
-});
-
-/* ---- Roční graf: měsíce vedle sebe, v každém 6 sloupců oblastí ---- */
-function areaMonthPct(areaId, ym){
-  var hs = state.habits.filter(function(h){ return h.area===areaId; });
-  if(!hs.length) return 0;
-  var done = 0;
-  for(var d in state.records){
-    if(d.slice(0,7)!==ym) continue;
-    hs.forEach(function(h){ if(isDone(d,h.id)) done++; });
-  }
-  return Math.round(done/(daysElapsed(ym)*hs.length)*100);
-}
-function daysElapsed(ym){
-  var today = todayISO();
-  if(ym > today.slice(0,7)) return 1;
-  if(ym === today.slice(0,7)) return +today.slice(8,10);
-  return new Date(+ym.slice(0,4), +ym.slice(5,7), 0).getDate();
-}
 var MN_SHORT = ["LED","ÚNO","BŘE","DUB","KVĚ","ČER","ČVC","SRP","ZÁŘ","ŘÍJ","LIS","PRO"];
-function renderYearChart(){
-  var year = todayISO().slice(0,4);
-  var curYm = todayISO().slice(0,7);
-  document.getElementById("yearTitle").textContent = "Rok "+year+" · oblasti po měsících";
-  var html = "";
-  for(var m=1;m<=12;m++){
-    var ym = year+"-"+p2(m);
-    var future = ym > curYm;
-    html += '<div class="mg'+(ym===curYm?" cur":"")+'">'+
-      '<div class="mg-cols">'+AREAS.map(function(a){
-        var pct = future ? 0 : areaMonthPct(a.id, ym);
-        return '<div class="mg-bar" style="height:'+Math.max(2,pct*0.9)+'px;background:'+a.color+'" '+
-          'title="'+esc(a.name)+' · '+MN_SHORT[m-1]+' · '+pct+' %"></div>';
-      }).join("")+'</div>'+
-      '<div class="mg-name">'+MN_SHORT[m-1]+'</div></div>';
-  }
-  document.getElementById("yearChart").innerHTML = html;
-  var ted = document.querySelector("#yearChart .cur"), w = document.getElementById("areaChartWrap"); if(ted) w.scrollLeft = ted.offsetLeft+ted.offsetWidth-w.offsetLeft-w.clientWidth+20;
-  document.getElementById("areaLegend").innerHTML = AREAS.map(function(a){
-    return '<span><i style="background:'+a.color+'"></i>'+esc(a.name)+'</span>';
-  }).join("");
-}
-
 /* ---- Pracovní data ---- */
 function workEntries(date){ return (rec(date)._work)||[]; }
 function projById(pid){
@@ -2387,63 +2034,6 @@ document.getElementById("wmNext").addEventListener("click", function(){ workMon=
 
 /* ---- Streaky: aktuální + rekord + progress k rekordu ---- */
 /* jemné line-art ikony série (plamen = aktuální, pohár = rekord) */
-var SF_ICON = {
-  flame:  '<path d="M12 2.5c4 4.3 5.5 6.8 5.5 9.8a5.5 5.5 0 0 1-11 0c0-1.9 1-3.6 2.3-4.9.3 1.9 2.1 1.9 2.1-.3 0-1.6-.5-3.1 1.1-4.6z"/>',
-  trophy: '<path d="M7.5 4h9v3.6a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 5.2H5a2 2 0 0 0 2.6 3M16.5 5.2H19a2 2 0 0 1-2.6 3"/><path d="M12 12.1v3.4M9.2 19.5h5.6M10.2 16.5h3.6"/>'
-};
-function sfIcon(id){
-  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" style="vertical-align:-2px">'+(SF_ICON[id]||"")+'</svg>';
-}
-var showAllStreaks = false;
-function renderStreaksPro(){
-  var today = todayISO();
-  var all = state.habits.map(function(h){
-    var w = h.type==="weekly";
-    return {h:h,
-            cur: w ? weeklyStreakDays(h) : habitStreak(h),
-            rec: w ? weeklyRecordDays(h) : longestStreak(h),
-            today:isDone(today,h.id)};
-  }).sort(function(a,b){ return b.cur-a.cur || b.rec-a.rec; });
-  var active = all.filter(function(r){ return r.cur>0; });
-  var shown = showAllStreaks ? all : active;
-
-  function row(r){
-    var pct = r.rec ? Math.min(100, Math.round(r.cur/r.rec*100)) : 0;
-    var atRecord = r.cur>0 && r.cur>=r.rec;
-    var zero = (r.cur===0 && r.rec===0);
-    var area = AREAS.filter(function(a){return a.id===r.h.area;})[0];
-    var col = area ? area.color : "#D9B85C";
-    var barCol = atRecord ? "var(--gold)" : col;
-    var right = atRecord
-      ? '<span class="sp-rk">'+sfIcon("trophy")+'rekord '+r.cur+' · nový!</span>'
-      : '<span class="sp-nm"><span class="sf">'+sfIcon("flame")+'</span>'+r.cur+
-        '<span class="sp-sep">·</span><span class="sf">'+sfIcon("trophy")+'</span>'+r.rec+'</span>';
-    return '<div class="spRow'+(zero?" zero":"")+(atRecord?" rec":"")+'">'+
-      '<div class="spTop">'+
-        '<span class="spDot'+(r.today?" on":"")+'" title="'+(r.today?"dnes splněno":"dnes zatím ne")+'"></span>'+
-        '<span class="spName">'+esc(r.h.name)+(r.h.type==="weekly"?' <span class="wtag">týd.</span>':'')+'</span>'+
-        right+
-      '</div>'+
-      '<div class="spBar"><div style="width:'+pct+'%;background:'+barCol+'"></div></div>'+
-    '</div>';
-  }
-
-  var body = shown.map(row).join("");
-  if(!showAllStreaks && !active.length){
-    body = '<div class="note">Zatím žádná aktivní série — začni dnes. 🌱</div>';
-  }
-  var toggle = "";
-  if(showAllStreaks){
-    toggle = '<button class="sp-more" id="spMore">zobrazit jen aktivní</button>';
-  } else if(all.length>active.length){
-    toggle = '<button class="sp-more" id="spMore">zobrazit vše ('+all.length+')</button>';
-  }
-  var el=document.getElementById("streaksPro");
-  el.innerHTML = body + toggle;
-  var mb=document.getElementById("spMore");
-  if(mb) mb.addEventListener("click", function(){ showAllStreaks=!showAllStreaks; renderStreaksPro(); });
-}
-
 /* =====================================================================
    RENDER — NASTAVENÍ
    ===================================================================== */
@@ -2905,116 +2495,6 @@ var AREA_WIDGETS = {
 var selArea = "zaklad";
 
 /* ===== M10 — reálný dopad návyku (stručně, dle widgetů) ===== */
-var selMapHabit = null;
-
-/* myšlenková mapa: oblast uprostřed, návyky kolem; milník = rozsvícený uzel */
-function renderMindMap(areaId){
-  var el=document.getElementById("mindMap"); if(!el) return;
-  var area=AREAS.filter(function(a){return a.id===areaId;})[0];
-  var hs=state.habits.filter(function(h){return h.area===areaId;});
-  var N=hs.length||1, cx=50, cy=50, R=34;
-  var nodes=hs.map(function(h,i){
-    var ang=(-90 + i*(360/N))*Math.PI/180;
-    var st=habitStreakInfo(h), best=longestStreak(h);
-    var milestone = st.streak>0 && (st.streak>=best || st.streak%7===0);
-    return {h:h, x:cx+R*Math.cos(ang), y:cy+R*Math.sin(ang), milestone:milestone};
-  });
-  var lines=nodes.map(function(n){
-    var dx=n.x-cx, dy=n.y-cy, len=Math.sqrt(dx*dx+dy*dy)||1, off=7;
-    var mx=((cx+n.x)/2 + (-dy/len)*off).toFixed(1), my=((cy+n.y)/2 + (dx/len)*off).toFixed(1);
-    return '<path d="M'+cx+' '+cy+'Q'+mx+' '+my+' '+n.x.toFixed(1)+' '+n.y.toFixed(1)+'"/>';
-  }).join("");
-  var svg='<svg class="mm-lines" viewBox="0 0 100 100" preserveAspectRatio="none">'+lines+'</svg>';
-  var center='<div class="mm-center">'+esc(area.name)+'</div>';
-  var nodeHtml=nodes.map(function(n){
-    return '<button class="mm-node'+(n.milestone?" glow":"")+(selMapHabit===n.h.id?" sel":"")+'" '+
-      'data-h="'+esc(n.h.id)+'" style="left:'+n.x.toFixed(1)+'%;top:'+n.y.toFixed(1)+'%">'+
-      '<span class="mm-dot"></span>'+
-      '<span class="mm-lbl">'+(n.h.main?'★ ':'')+esc(n.h.name)+'</span>'+
-    '</button>';
-  }).join("");
-  el.innerHTML='<div class="mm-wrap" style="--c:'+area.color+'">'+svg+center+nodeHtml+'</div>';
-  el.querySelectorAll(".mm-node").forEach(function(b){
-    b.addEventListener("click", function(){
-      var id=b.getAttribute("data-h");
-      selMapHabit = (selMapHabit===id) ? null : id;
-      renderMindMap(areaId); renderHabitDetailPanel();
-    });
-  });
-}
-
-/* detail návyku: motivace + reálný dopad + statistika + odkaz do průvodce */
-function renderHabitDetailPanel(){
-  var el=document.getElementById("habitDetail"); if(!el) return;
-  var h=state.habits.filter(function(x){return x.id===selMapHabit;})[0];
-  if(!h){ el.innerHTML='<div class="hd-hint">Ťukni na návyk v mapě — ukáže se motivace a reálný dopad.</div>'; return; }
-  var st=habitStats(h);
-  var area=AREAS.filter(function(a){return a.id===h.area;})[0];
-  var col=area?area.color:"#A9822C";
-  var motiv=habitMotiv(h), impact=dopad(h.id)||"";
-  var hasWidget=!!AREA_WIDGETS[h.area];
-  el.innerHTML='<div class="hd-card" style="--c:'+col+'">'+
-    '<div class="hd-head"><span class="hd-nm">'+(h.main?'<span class="hstar">★</span>':'')+esc(h.name)+'</span>'+
-      '<span class="hd-str"><span class="sf sf-fl">'+sfIcon("flame")+'</span>'+st.streak+' · rekord '+st.best+'</span></div>'+
-    (motiv?'<div class="hd-motiv">„'+esc(motiv)+'"</div>':'')+
-    (impact?'<div class="hd-impact"><div class="hd-il">Reálný dopad</div><div class="hd-itxt">'+esc(impact)+'</div>'+
-      (hasWidget?'<button class="hd-more">číst více →</button>':'')+'</div>':'')+
-    '<div class="hd-nums">30 dní <b>'+st.d30.done+'/30</b> · 90 dní <b>'+st.d90.done+'/90</b> · rok <b>'+st.d365.done+'/365</b></div>'+
-  '</div>';
-  var wb=el.querySelector(".hd-more");
-  if(wb) wb.addEventListener("click", function(){
-    var w=document.getElementById("areaFrameWrap"); if(w) w.scrollIntoView({behavior:"smooth",block:"start"});
-  });
-}
-
-function renderOblasti(){
-  document.getElementById("areaChips").innerHTML = AREAS.map(function(a){
-    return '<button class="chip'+(a.id===selArea?" on":"")+'" data-a="'+a.id+'">'+
-      '<i style="background:'+a.color+'"></i>'+esc(a.name)+'</button>';
-  }).join("");
-
-  /* živé výsledky oblasti z reálných dat */
-  var ym = todayISO().slice(0,7);
-  var prevYm = (function(){ var y=+ym.slice(0,4),m=+ym.slice(5,7)-1; if(m<1){m=12;y--;} return y+"-"+p2(m); })();
-  var pct = areaMonthPct(selArea, ym);
-  var diff = pct - areaMonthPct(selArea, prevYm);
-  var hs = state.habits.filter(function(h){ return h.area===selArea; });
-  var best = {s:0, name:"—"};
-  hs.forEach(function(h){
-    var s = habitStreak(h);
-    if(s>best.s) best = {s:s, name:h.name};
-  });
-  document.getElementById("areaLive").innerHTML =
-    '<div class="al-box"><div class="v">'+pct+' %</div><div class="l">tento měsíc</div></div>'+
-    '<div class="al-box"><div class="v" style="color:'+(diff>=0?"var(--zel)":"var(--cerv)")+'">'+
-      (diff>=0?"▲ +":"▼ ")+diff+' %</div><div class="l">vs. minulý měsíc</div></div>'+
-    '<div class="al-box"><div class="v"><span class="sf sf-fl" style="vertical-align:0">'+sfIcon("flame")+'</span> '+best.s+'</div><div class="l">'+esc(best.name)+'</div></div>';
-
-  document.getElementById("mindMap") && renderMindMap(selArea);
-  renderHabitDetailPanel();
-
-  renderImpuls(); renderElixiryOblasti(); renderYearChart(); renderAreaLevelChart(); renderQuestCards(); renderStreaksPro();
-
-  /* widget — načítat až při zobrazení (šetří data i baterii) */
-  var frame = document.getElementById("areaFrame");
-  var empty = document.getElementById("areaEmpty");
-  var url = AREA_WIDGETS[selArea];
-  if(url){
-    empty.classList.remove("show");
-    if(frame.getAttribute("src")!==url) frame.setAttribute("src",url);
-    frame.style.display="block";
-  }else{
-    frame.style.display="none";
-    frame.removeAttribute("src");
-    empty.classList.add("show");
-  }
-}
-document.getElementById("areaChips").addEventListener("click", function(ev){
-  var c = ev.target.closest(".chip"); if(!c) return;
-  selArea = c.getAttribute("data-a");
-  selMapHabit = null;
-  renderOblasti();
-});
 
 /* =====================================================================
    NAVIGACE + TOAST + START
@@ -3043,14 +2523,14 @@ function otevri(v){
   stranka = v;
   document.querySelectorAll("nav button").forEach(function(b){ var on = b.getAttribute("data-v")===v; b.classList.toggle("on",on); if(on) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
   document.querySelectorAll(".view").forEach(function(x){ x.classList.toggle("on",x.id==="view-"+v); });
-  document.querySelector("main").classList.toggle("siroky",v==="prehled"); document.getElementById("obl").hidden = v!=="prehled";
+  document.querySelector("main").classList.toggle("siroky",v==="prehled"||v==="oblasti"); document.getElementById("obl").hidden = v!=="prehled"&&v!=="oblasti";
   vykresli(); window.scrollTo(0,0);
 }
 document.querySelectorAll("nav button").forEach(function(b){ b.addEventListener("click",function(){ otevri(b.getAttribute("data-v")); }); });
 
 load();
 Vzhled.pouzij(state.vzhled.rezim); Vzhled.priZmene(vykresli);
-initTelo(); initFinance(); initFaktury(); initFirmy(); initElixiry(); initUcto(); initZam(); initUkoly(); initPrehled(); initNastaveni(); initMainHabits();
+initTelo(); initFinance(); initFaktury(); initFirmy(); initElixiry(); initOblasti(); initUcto(); initZam(); initUkoly(); initPrehled(); initNastaveni(); initMainHabits();
 otevri(/^#(zapis|telo|finance|oblasti|nastaveni)$/.test(location.hash)?location.hash.slice(1):"prehled");
 loadQuests(vykresli);
 
