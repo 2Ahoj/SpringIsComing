@@ -17,7 +17,7 @@ var Postava = (function(){
   /* výchozí vzhled úrovně – JEDINÉ místo, kde se ladí */
   function vychozi(uroven){
     var L = meze(+uroven||1,1,10), t = (L-1)/9;
-    return { body:Math.round(4000+6000*t), neurony:Math.round(240+360*t), polomer:Math.round(62+12*t), tvar:0.5, spoje:3,
+    return { body:Math.round(4000+6000*t), neurony:Math.round(240+360*t), polomer:Math.round(62+12*t), tvar:0.5, stred:34, spoje:2,
              rychlost:+(0.6+0.5*t).toFixed(2), jas:+(0.8+0.2*t).toFixed(2), impulsy:Math.round(5+35*t), jadro:+(0.3+0.3*t).toFixed(2), paleta:"zlata" };
   }
   function figura(uroven){ return meze(Math.floor(((+uroven||1)-1)/2),0,4); }
@@ -79,19 +79,31 @@ var Postava = (function(){
         q.fillStyle = gr; q.fillRect(0,0,64,64); return k;
       });
     }
-    /* spoje k nejbližším sousedům – jen při změně počtu neuronů nebo spojů */
+    /* vlákna jako u skutečného neuronu: strom rostoucí z jádra. Každý neuron se připojí tam, kde je součet (délka spoje +
+       část cesty k jádru) nejmenší, takže vznikají větve, ne trojúhelníky; tloušťka větve = kolik neuronů nese.
+       V.spoje > 1 přidá tenké krátké spoje mezi sousedními větvemi. Počítá se jen při změně počtu neuronů nebo spojů. */
+    var KOREN = {x:0,y:0,z:0};
+    function vzdal(a,b){ var x = a.x-b.x, y = a.y-b.y, z = a.z-b.z; return Math.sqrt(x*x+y*y+z*z); }
     function spojeni(){
-      var je = {}; H = [];
-      for(var i=0;i<N.length;i++){
-        var a = N[i], nej = [];                                 /* V.spoje nejbližších, seřazené */
-        for(var j=0;j<N.length;j++){
-          if(j===i) continue;
-          var b = N[j], x = a.x-b.x, y = a.y-b.y, z = a.z-b.z, d = x*x+y*y+z*z;
-          if(nej.length===V.spoje && d>=nej[nej.length-1][1]) continue;
-          var k = nej.length; while(k>0 && nej[k-1][1]>d) k--;
-          nej.splice(k,0,[j,d]); if(nej.length>V.spoje) nej.pop();
-        }
-        nej.forEach(function(p){ var h = Math.min(i,p[0])+"-"+Math.max(i,p[0]); if(!je[h]){ je[h] = 1; H.push([i,p[0]]); } });
+      var n = N.length, cena = [], rodic = [], cesta = [], hotovo = [], poradi = [], nese = [], je = {};
+      for(var i=0;i<n;i++){ cena[i] = vzdal(N[i],KOREN); rodic[i] = -1; cesta[i] = 0; nese[i] = 1; }
+      for(var k=0;k<n;k++){
+        var m = -1; for(var i=0;i<n;i++) if(!hotovo[i] && (m<0 || cena[i]<cena[m])) m = i;
+        hotovo[m] = true; poradi.push(m);
+        cesta[m] = rodic[m]<0 ? vzdal(N[m],KOREN) : cesta[rodic[m]]+vzdal(N[m],N[rodic[m]]);
+        for(var i=0;i<n;i++) if(!hotovo[i]){
+          /* prudké otočení proti směru větve je drahé – neuron se nevrací */
+          var o = rodic[m]<0 ? KOREN : N[rodic[m]], A = N[m], C = N[i], d = vzdal(C,A);
+          var kos = ((A.x-o.x)*(C.x-A.x)+(A.y-o.y)*(C.y-A.y)+(A.z-o.z)*(C.z-A.z))/(vzdal(A,o)*d||1);
+          var c = d*(1+0.9*(1-kos))+0.35*cesta[m]; if(c<cena[i]){ cena[i] = c; rodic[i] = m; } }
+      }
+      for(var k=n-1;k>=0;k--) if(rodic[poradi[k]]>=0) nese[rodic[poradi[k]]] += nese[poradi[k]];
+      H = poradi.map(function(i){ je[Math.min(i,rodic[i])+"-"+Math.max(i,rodic[i])] = 1;
+        return {a:rodic[i], b:i, w:Math.min(1.5,0.3*Math.pow(nese[i],0.36)), vetev:true}; });
+      if(V.spoje>1) for(var i=0;i<n;i++){
+        var blizko = []; for(var j=0;j<n;j++) if(j!==i) blizko.push([vzdal(N[i],N[j]),j]);
+        blizko.sort(function(a,b){ return a[0]-b[0]; }).slice(0,V.spoje-1).forEach(function(p){
+          var h = Math.min(i,p[1])+"-"+Math.max(i,p[1]); if(!je[h]){ je[h] = 1; H.push({a:i, b:p[1], w:0.2, vetev:false}); } });
       }
     }
     function sestav(){
@@ -113,7 +125,7 @@ var Postava = (function(){
     function kresli(){
       if(!platno.width || !V) return;
       var m = platno.width/(BUNKA_W+2*OKRAJ), f = figura(uroven), krk = KRK[f], R = V.polomer, B = barvy();
-      var cx = krk[0], cy = krk[1]-R*0.86, uhel = cas*0.16, ca = Math.cos(uhel), sa = Math.sin(uhel);
+      var cx = krk[0], cy0 = krk[1]-R*0.86, cy = cy0+V.stred, uhel = cas*0.16, ca = Math.cos(uhel), sa = Math.sin(uhel);
       g.setTransform(m,0,0,m,OKRAJ*m,OKRAJ*m);
       g.clearRect(-OKRAJ,-OKRAJ,BUNKA_W+2*OKRAJ,BUNKA_H+2*OKRAJ);
       g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
@@ -125,13 +137,15 @@ var Postava = (function(){
       gr.addColorStop(0,"rgba("+c0+","+(svetle?0.1:V.jadro)*V.jas+")"); gr.addColorStop(0.5,"rgba("+c0+","+(svetle?0.04:V.jadro/3)*V.jas+")"); gr.addColorStop(1,"rgba("+c0+",0)");
       g.fillStyle = gr; g.fillRect(cx-R*1.5,cy-R*1.5,R*3,R*3);
 
+      /* střed klesne o celé V.stred, horní okraj o třetinu, spodní vůbec – jádro sedí nad krkem a nic nepadá na hruď */
+      function niz(x,y,z){ var u = Math.max(0,1-(x*x+y*y+z*z)), o = 0.33*(1-Math.max(0,y)); return cy0+V.stred*(o+(1-o)*u); }
       /* dech celé soustavy + vlastní pohyb každého neuronu */
       var dech = 1+0.025*Math.sin(cas*0.9);
       var P = N.map(function(n){
         var w = 0.075, x = n.x+w*Math.sin(cas*n.v+n.f), y = n.y+w*Math.cos(cas*n.v*0.8+n.f*2), z = n.z+w*Math.sin(cas*n.v*0.7+n.f*3);
         var q = tvar(n.x,n.y,n.z,cas,V.tvar); x *= q; y *= q; z *= q;
         var X = x*ca+z*sa, Z = z*ca-x*sa, p = 1/(1-0.22*Z), rust = klid?1:meze((cas-n.zrod)/1.2,0,1);
-        return {x:cx+X*R*dech*p*rust, y:cy+y*R*dech*p*rust, h:0.35+0.65*(Z+1)/2, s:p*rust};
+        return {x:cx+X*R*dech*p*rust, y:niz(n.x,n.y,n.z)+y*R*dech*p*rust, h:0.35+0.65*(Z+1)/2, s:p*rust};
       });
 
       /* prach */
@@ -141,26 +155,36 @@ var Postava = (function(){
         if(kk!==kl){ kl = kk; g.fillStyle = "rgb("+B[b[5]%B.length].join(",")+")"; g.globalAlpha = Math.min(1,V.jas*((svetle?0.2:0.13)+0.95*b[6]/(STUPNE-1))); }
         var q = tvar(b[0],b[1],b[2],cas,V.tvar), k = 0.035*Math.sin(cas*0.8+b[3]), bx = (b[0]+k)*q, by = (b[1]-k)*q, bz = b[2]*q;
         var Z = bz*ca-bx*sa, p = 1/(1-0.22*Z), v = (0.42+0.95*b[4])*p*(1+0.25*Math.sin(cas*2+b[3]*5));
-        var px = cx+(bx*ca+bz*sa)*R*dech*p, py = cy+by*R*dech*p;
+        var px = cx+(bx*ca+bz*sa)*R*dech*p, py = niz(b[0],b[1],b[2])+by*R*dech*p;
         if(b[6]<2) g.fillRect(px-v/2,py-v/2,v,v);               /* slabé jsou menší než obrazový bod, stačí čtvereček */
         else g.drawImage(zare[b[5]%zare.length],px-1.7*v,py-1.7*v,3.4*v,3.4*v);
       }
 
-      /* vlákna do krku: z nejnižších neuronů do páteře */
-      var dole = P.slice(0,90).filter(function(p){ return Math.abs(p.x-cx)<R*0.6; }).sort(function(a,b){ return b.y-a.y; }).slice(0,9);
-      g.lineWidth = 0.7;
-      dole.forEach(function(p,i){
-        var kx = krk[0]+(i-4)*2.6, ky = krk[1]+8+4*((i*5)%4);
-        g.globalAlpha = (svetle?0.6:0.35)*V.jas; g.strokeStyle = "rgb("+B[i%B.length].join(",")+")";
-        g.beginPath(); g.moveTo(p.x,p.y); g.bezierCurveTo(p.x,p.y+12,kx,krk[1]-8,kx,ky); g.stroke();
-        g.globalAlpha = 0.5*V.jas; g.drawImage(zare[i%zare.length],kx-2.5,ky-2.5,5,5);
-      });
-
-      g.lineWidth = svetle?0.5:0.34;
-      H.forEach(function(h){
-        var a = P[h[0]], b = P[h[1]];
-        g.globalAlpha = V.jas*(svetle?0.7:0.5)*(a.h+b.h)/2; g.strokeStyle = "rgb("+B[N[h[0]].b%B.length].join(",")+")";
-        g.beginPath(); g.moveTo(a.x,a.y); g.lineTo(b.x,b.y); g.stroke();
+      /* vlákna: větev navazuje na směr předchozí větve a k okraji se ztenčuje; co se s tvarem příliš natáhne, zeslábne.
+         Do krku vede z jádra svazek vláken, který se v těle ztrácí. */
+      var smer = [], krku = [];
+      B.forEach(function(c){ var q = g.createLinearGradient(0,krk[1]+15,0,krk[1]-4); q.addColorStop(0,"rgba("+c.join(",")+",0)"); q.addColorStop(1,"rgba("+c.join(",")+",1)"); krku.push(q); });
+      var svazek = 0;
+      for(var i=0;i<N.length && svazek<16;i++){
+        var n = N[i]; if(n.x*n.x+n.y*n.y+n.z*n.z>0.3 || n.y<-0.25) continue;
+        var p = P[i], t = (svazek*0.618)%1*2-1, kx = krk[0]+t*9, ky = krk[1]+4+9*((svazek*0.382)%1), vl = 1.5*Math.sin(cas*0.6+svazek*1.9);
+        g.globalAlpha = (svetle?0.75:0.5)*V.jas; g.strokeStyle = krku[n.b%B.length]; g.lineWidth = 0.35+0.5*((svazek*0.755)%1);
+        g.beginPath(); g.moveTo(p.x,p.y); g.bezierCurveTo(p.x*0.6+krk[0]*0.4+vl,p.y*0.5+krk[1]*0.5,krk[0]+t*4-vl,krk[1]-7,kx,ky); g.stroke(); svazek++;
+      }
+      H.forEach(function(h,i){
+        var b = P[h.b], a = h.a<0 ? {x:cx, y:cy, h:1} : P[h.a];
+        var dx = b.x-a.x, dy = b.y-a.y, L = Math.sqrt(dx*dx+dy*dy)||0.01, s = h.a<0 ? [dx/L,dy/L] : smer[h.a];
+        var o = h.vetev ? 0.42 : 0, bok = L*(h.vetev?0.1:0.22)*Math.sin(i*2.4+cas*0.4);
+        if(h.vetev && h.a>=0 && s[0]*dx+s[1]*dy<0) o = 0.12;                    /* zpětná větev: bez smyčky */
+        var mx = a.x+dx*(0.5-o/2)+s[0]*L*o-dy/L*bok, my = a.y+dy*(0.5-o/2)+s[1]*L*o+dx/L*bok;
+        h.k = [a.x,a.y,mx,my,b.x,b.y];
+        if(h.vetev){ var ex = b.x-mx, ey = b.y-my, e = Math.sqrt(ex*ex+ey*ey)||1; smer[h.b] = [ex/e,ey/e]; }
+        var sila = meze(1.7-L/(R*(h.vetev?0.45:0.24)),h.vetev?0.16:0,1); if(!sila) return;
+        g.globalAlpha = meze(V.jas*(svetle?0.95:0.75)*(h.vetev?1:0.5)*sila*(a.h+b.h)/2,0,1);
+        g.fillStyle = "rgb("+B[N[h.b].b%B.length].join(",")+")";
+        var nx = -dy/L, ny = dx/L, w1 = h.w*0.62, w2 = h.w*0.3;
+        g.beginPath(); g.moveTo(a.x+nx*w1,a.y+ny*w1); g.quadraticCurveTo(mx+nx*w2,my+ny*w2,b.x+nx*w2,b.y+ny*w2);
+        g.lineTo(b.x-nx*w2,b.y-ny*w2); g.quadraticCurveTo(mx-nx*w2,my-ny*w2,a.x-nx*w1,a.y-ny*w1); g.fill();
       });
       P.forEach(function(p,i){
         var n = N[i], bl = 0.8+0.2*Math.sin(cas*1.7*n.v+n.f), r = n.r*p.s*3.4;
@@ -168,7 +192,8 @@ var Postava = (function(){
       });
       /* impulsy běžící po spojích */
       I.forEach(function(q){
-        var h = H[q.h]; if(!h) return; var a = P[h[0]], b = P[h[1]], x = a.x+(b.x-a.x)*q.t, y = a.y+(b.y-a.y)*q.t;
+        var h = H[q.h], k = h&&h.k, t = q.t, u = 1-t; if(!k) return;
+        var x = u*u*k[0]+2*u*t*k[2]+t*t*k[4], y = u*u*k[1]+2*u*t*k[3]+t*t*k[5];
         g.globalAlpha = Math.sin(Math.PI*q.t); g.drawImage(zare[1%zare.length],x-5,y-5,10,10);
       });
       g.globalAlpha = 1;
