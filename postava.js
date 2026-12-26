@@ -6,7 +6,7 @@ var Postava = (function(){
   var BUNKA_W = 220, BUNKA_H = 560, OKRAJ = 90;          /* plátno přesahuje buňku o OKRAJ */
   var KRK = [[113.5,186],[110.5,185],[110.5,184],[112.5,186],[111,186]];
   var PALETY = {
-    zlata:   {tmave:[[255,214,120],[255,244,214],[214,150,52]],  svetle:[[176,128,34],[120,82,16],[214,158,54]]},
+    zlata:   {tmave:[[255,214,120],[255,244,214],[214,150,52]],  svetle:[[182,134,40],[176,126,38],[216,162,60]]},
     ledova:  {tmave:[[150,214,255],[238,250,255],[72,150,214]],  svetle:[[44,112,160],[20,70,112],[92,160,204]]},
     oblasti: {tmave:[[198,80,74],[216,118,58],[224,166,62],[95,166,91],[78,134,198],[91,127,199],[155,109,198]],
               svetle:[[198,80,74],[216,118,58],[200,140,40],[75,146,71],[78,134,198],[91,127,199],[155,109,198]]}
@@ -17,7 +17,7 @@ var Postava = (function(){
   /* výchozí vzhled úrovně – JEDINÉ místo, kde se ladí */
   function vychozi(uroven){
     var L = meze(+uroven||1,1,10), t = (L-1)/9;
-    return { body:Math.round(4000+5000*t), neurony:Math.round(240+320*t), polomer:Math.round(74+8*t), tvar:0.5, stred:34, spoje:2,
+    return { body:Math.round(4000+5000*t), neurony:Math.round(240+320*t), polomer:Math.round(74+8*t), tvar:0.5, stred:46, spoje:2,
              rychlost:+(0.6+0.5*t).toFixed(2), jas:+(0.8+0.2*t).toFixed(2), impulsy:Math.round(5+35*t), jadro:+(0.3+0.05*t).toFixed(2), paleta:"zlata" };
   }
   function figura(uroven){ return meze(Math.floor(((+uroven||1)-1)/2),0,4); }
@@ -34,7 +34,7 @@ var Postava = (function(){
   function neuron(i){
     /* rovnoměrná posloupnost po ploše (bez shluků a děr); nepravidelný tvar dělá až tvar() */
     var r = nahoda(i*7919+13), z = 2*((0.5+i*0.7548777)%1)-1, u = 6.2832*((0.5+i*0.5698403)%1), s = Math.sqrt(1-z*z);
-    var d = r()<0.45 ? 0.8+0.25*r() : 0.8*Math.sqrt(r());   /* část na okraji, zbytek uvnitř */
+    var d = r()<0.45 ? 0.62+0.24*r() : 0.66*Math.sqrt(r());   /* vlákna končí uvnitř prachu, netrčí z oblaku */
     return {x:d*s*Math.cos(u), y:d*z, z:d*s*Math.sin(u), f:6.2832*r(), v:0.5+r(), b:Math.floor(r()*7),
             r:0.32+2.1*Math.pow(r(),5), zrod:0};
   }
@@ -103,7 +103,7 @@ var Postava = (function(){
       }
       for(var k=n-1;k>=0;k--) if(rodic[poradi[k]]>=0) nese[rodic[poradi[k]]] += nese[poradi[k]];
       H = poradi.map(function(i){ je[Math.min(i,rodic[i])+"-"+Math.max(i,rodic[i])] = 1;
-        return {a:rodic[i], b:i, w:Math.min(1.5,0.3*Math.pow(nese[i],0.36)), vetev:true}; });
+        return {a:rodic[i], b:i, konec:nese[i]===1, w:Math.min(1.5,0.3*Math.pow(nese[i],0.36)), vetev:true}; });
       if(V.spoje>1) for(var i=0;i<n;i++){
         var blizko = []; for(var j=0;j<n;j++) if(j!==i) blizko.push([vzdal(N[i],N[j]),j]);
         blizko.sort(function(a,b){ return a[0]-b[0]; }).slice(0,V.spoje-1).forEach(function(p){
@@ -150,25 +150,25 @@ var Postava = (function(){
       gr.addColorStop(0,"rgba("+c0+","+(svetle?0.1:V.jadro)*V.jas+")"); gr.addColorStop(0.5,"rgba("+c0+","+(svetle?0.04:V.jadro/3)*V.jas+")"); gr.addColorStop(1,"rgba("+c0+",0)");
       g.fillStyle = gr; g.fillRect(cx-R*1.5,cy-R*1.5,R*3,R*3);
 
-      /* střed klesne o celé V.stred, horní okraj o třetinu, spodní vůbec – jádro sedí nad krkem a nic nepadá na hruď */
-      function niz(x,y,z){ var u = Math.max(0,1-(x*x+y*y+z*z)), o = 0.33*(1-Math.max(0,y)); return cy0+V.stred*(o+(1-o)*u); }
+      /* střed klesne o celé V.stred, horní okraj o necelou polovinu, spodní vůbec – jádro sedí nad krkem a nic nepadá na hruď */
+      function niz(x,y,z){ var u = Math.max(0,1-(x*x+y*y+z*z)), o = 0.45*(1-Math.max(0,y)); return cy0+V.stred*(o+(1-o)*u); }
       /* dech celé soustavy + vlastní pohyb každého neuronu */
       var dech = 1+0.025*Math.sin(cas*0.9);
       var P = N.map(function(n){
         var w = 0.075, x = n.x+w*Math.sin(cas*n.v+n.f), y = n.y+w*Math.cos(cas*n.v*0.8+n.f*2), z = n.z+w*Math.sin(cas*n.v*0.7+n.f*3);
         var q = tvar(n.x,n.y,n.z,cas,V.tvar); x *= q; y *= q; z *= q;
         var X = x*ca+z*sa, Z = z*ca-x*sa, p = 1/(1-0.22*Z), rust = klid?1:meze((cas-n.zrod)/1.2,0,1);
-        return {x:cx+X*R*dech*p*rust, y:niz(n.x,n.y,n.z)+y*R*dech*p*rust, h:0.35+0.65*(Z+1)/2, s:p*rust};
+        return {x:cx+X*R*dech*p*rust, y:niz(n.x,n.y,n.z)+y*(y>0?0.86:1)*R*dech*p*rust, h:0.35+0.65*(Z+1)/2, s:p*rust};
       });
 
       /* prach */
       var kl = -1;
       for(var i=0;i<D.length;i+=vynech){
         var b = D[i], kk = b[5]*STUPNE+b[6];
-        if(kk!==kl){ kl = kk; g.fillStyle = "rgb("+B[b[5]%B.length].join(",")+")"; g.globalAlpha = Math.min(1,tlB*V.jas*((svetle?0.2:0.13)+0.95*b[6]/(STUPNE-1))); }
+        if(kk!==kl){ kl = kk; g.fillStyle = "rgb("+B[b[5]%B.length].join(",")+")"; g.globalAlpha = Math.min(1,tlB*V.jas*((svetle?0.42:0.26)+0.7*b[6]/(STUPNE-1))); }
         var q = tvar(b[0],b[1],b[2],cas,V.tvar), k = 0.035*Math.sin(cas*0.8+b[3]), bx = (b[0]+k)*q, by = (b[1]-k)*q, bz = b[2]*q;
-        var Z = bz*ca-bx*sa, p = 1/(1-0.22*Z), v = (0.42+0.95*b[4])*p*(1+0.25*Math.sin(cas*2+b[3]*5));
-        var px = cx+(bx*ca+bz*sa)*R*dech*p, py = niz(b[0],b[1],b[2])+by*R*dech*p;
+        var Z = bz*ca-bx*sa, p = 1/(1-0.22*Z), v = (0.6+0.85*b[4])*p*(1+0.25*Math.sin(cas*2+b[3]*5));
+        var px = cx+(bx*ca+bz*sa)*R*dech*p, py = niz(b[0],b[1],b[2])+by*(by>0?0.86:1)*R*dech*p;
         if(b[6]<2) g.fillRect(px-v/2,py-v/2,v,v);               /* slabé jsou menší než obrazový bod, stačí čtvereček */
         else g.drawImage(zare[b[5]%zare.length],px-1.7*v,py-1.7*v,3.4*v,3.4*v);
       }
@@ -187,27 +187,24 @@ var Postava = (function(){
       H.forEach(function(h,i){
         var b = P[h.b], a = h.a<0 ? {x:cx, y:cy, h:1} : P[h.a];
         var dx = b.x-a.x, dy = b.y-a.y, L = Math.sqrt(dx*dx+dy*dy)||0.01, s = h.a<0 ? [dx/L,dy/L] : smer[h.a];
-        var o = h.vetev ? 0.42 : 0, bok = L*(h.vetev?0.1:0.22)*Math.sin(i*2.4+cas*0.4);
+        var o = h.vetev ? 0.3 : 0, bok = L*(h.vetev?0.05:0.12)*Math.sin(i*2.4+cas*0.4);
         if(h.vetev && h.a>=0 && s[0]*dx+s[1]*dy<0) o = 0.12;                    /* zpětná větev: bez smyčky */
         var mx = a.x+dx*(0.5-o/2)+s[0]*L*o-dy/L*bok, my = a.y+dy*(0.5-o/2)+s[1]*L*o+dx/L*bok;
         h.k = [a.x,a.y,mx,my,b.x,b.y];
         if(h.vetev){ var ex = b.x-mx, ey = b.y-my, e = Math.sqrt(ex*ex+ey*ey)||1; smer[h.b] = [ex/e,ey/e]; }
         var sila = meze(1.7-L/(R*(h.vetev?0.45:0.24)),h.vetev?0.16:0,1); if(!sila) return;
-        g.globalAlpha = meze(tlN*V.jas*(svetle?0.95:0.75)*(h.a<0?tlN:1)*(h.vetev?1:0.5)*sila*(a.h+b.h)/2,0,1);
+        var nb = N[h.b], kraj = 1-0.95*Math.min(1,(nb.x*nb.x+nb.y*nb.y+nb.z*nb.z)/0.74);      /* k okraji vlákna mizí v prachu */
+        g.globalAlpha = meze(tlN*V.jas*(0.12+0.88*kraj)*(svetle?0.95:0.8)*(h.a<0?tlN:1)*(h.vetev?1:0.5)*sila*(a.h+b.h)/2,0,1);
         g.fillStyle = "rgb("+B[N[h.b].b%B.length].join(",")+")";
-        var nx = -dy/L, ny = dx/L, w1 = h.w*0.62, w2 = h.w*0.3;
-        g.beginPath(); g.moveTo(a.x+nx*w1,a.y+ny*w1); g.quadraticCurveTo(mx+nx*w2,my+ny*w2,b.x+nx*w2,b.y+ny*w2);
-        g.lineTo(b.x-nx*w2,b.y-ny*w2); g.quadraticCurveTo(mx-nx*w2,my-ny*w2,a.x-nx*w1,a.y-ny*w1); g.fill();
-      });
-      P.forEach(function(p,i){
-        var n = N[i], bl = 0.8+0.2*Math.sin(cas*1.7*n.v+n.f), r = n.r*p.s*3.4;
-        g.globalAlpha = meze(tlN*V.jas*p.h*bl,0,1); g.drawImage(zare[n.b%zare.length],p.x-r,p.y-r,2*r,2*r);
+        var nx = -dy/L, ny = dx/L, w1 = h.w*0.62, w2 = h.w*0.3, w3 = h.konec?0:w2;      /* poslední větev se ztratí do špičky */
+        g.beginPath(); g.moveTo(a.x+nx*w1,a.y+ny*w1); g.quadraticCurveTo(mx+nx*w2,my+ny*w2,b.x+nx*w3,b.y+ny*w3);
+        g.lineTo(b.x-nx*w3,b.y-ny*w3); g.quadraticCurveTo(mx-nx*w2,my-ny*w2,a.x-nx*w1,a.y-ny*w1); g.fill();
       });
       /* impulsy běžící po spojích */
       I.forEach(function(q){
         var h = H[q.h], k = h&&h.k, t = q.t, u = 1-t; if(!k) return;
         var x = u*u*k[0]+2*u*t*k[2]+t*t*k[4], y = u*u*k[1]+2*u*t*k[3]+t*t*k[5];
-        g.globalAlpha = Math.sin(Math.PI*q.t); g.drawImage(zare[1%zare.length],x-5,y-5,10,10);
+        g.globalAlpha = Math.sin(Math.PI*q.t); g.drawImage(zare[2%zare.length],x-3.2,y-3.2,6.4,6.4);
       });
       g.globalAlpha = 1;
     }
