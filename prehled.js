@@ -12,8 +12,8 @@ function navykTyden(h){
   return Math.min(1, n/(h.type==="weekly"?Math.max(1,+h.weeklyTarget||1):7));
 }
 function oblastTyden(id){ var hs = areaHabits(id); return hs.length ? hs.reduce(function(s,h){ return s+navykTyden(h); },0)/hs.length : 0; }
-/* záře čakry: posledních 7 dní + dnešní impuls (spánek, otužování, půst) */
-function zare(id){ return 0.12+0.88*Math.pow(Math.min(1,oblastTyden(id)+BUCKET_WEIGHT*areaBucket(id)),0.8); }
+/* záře čakry: posledních 7 dní + dnešní impuls (spánek, otužování, půst) + aktivní elixír */
+function zare(id){ return 0.12+0.88*Math.pow(Math.min(1,oblastTyden(id)+BUCKET_WEIGHT*areaBucket(id)+elxZare(id)),0.8); }
 /* co v oblasti navrhnout: dnes nesplněný návyk s nejmenším plněním, hlavní napřed */
 function navrhNavyku(id){
   var dnes = todayISO();
@@ -32,8 +32,8 @@ function initPrehled(){
     AREAS.map(function(a){ return (CHAKRA_Y[a.id]>=34?'<div class="t" data-o="'+a.id+'" style="top:'+CHAKRA_Y[a.id]+'%;--c:'+a.color+'"><i></i><i></i></div>':"")+   /* v hlavě svítí jen zezadu, neurony zůstanou čisté */
       '<button data-a="'+a.id+'" style="top:'+CHAKRA_Y[a.id]+'%" aria-label="'+esc(chakraByArea(a.id).cak)+', '+esc(a.name)+'"></button>'; }).join("")+
     '<div id="stit" hidden></div>';
-  document.getElementById("obl").innerHTML = AREAS.map(function(a){ return '<button data-a="'+a.id+'" style="--c:'+a.color+'" aria-label="'+esc(a.name)+'"><u></u><span></span></button>'; }).join("");
-  function vyber(e){ var b = e.target.closest("[data-a]"); if(!b) return; openChakraArea = openChakraArea===b.dataset.a?null:b.dataset.a; openChakraState = null; chakraVic = false; renderOverview(); }
+  document.getElementById("obl").innerHTML = AREAS.map(function(a){ return '<button data-a="'+a.id+'" style="--c:'+a.color+'" aria-label="'+esc(a.name)+'"><u></u><span><b>'+esc(a.name)+'</b><i></i></span></button>'; }).join("");
+  function vyber(e){ var b = e.target.closest("[data-a]"); if(!b) return; openChakraArea = openChakraArea===b.dataset.a?null:b.dataset.a; openChakraState = null; chakraVic = false; renderOverview(); if(e.currentTarget.id==="obl") window.scrollTo(0,0); }
   f.addEventListener("click",vyber); document.getElementById("obl").addEventListener("click",vyber);
   document.getElementById("sp").addEventListener("click",function(){
     var h = state.habits.filter(function(x){ return x.id===document.getElementById("sp").dataset.h; })[0]; if(!h) return;
@@ -67,7 +67,7 @@ function renderPostava(){
   AREAS.forEach(function(a){
     var g = zare(a.id).toFixed(3), b = document.querySelector('#obl [data-a="'+a.id+'"]');
     document.querySelectorAll('#fig [data-o="'+a.id+'"]').forEach(function(e){ e.style.setProperty("--g",g); e.classList.toggle("on",sel===a.id); });
-    b.style.setProperty("--g",oblastTyden(a.id).toFixed(3)); b.classList.toggle("on",sel===a.id); b.setAttribute("aria-pressed",sel===a.id); b.lastChild.textContent = "L"+areaLevel(a.id);
+    b.style.setProperty("--g",oblastTyden(a.id).toFixed(3)); b.classList.toggle("on",sel===a.id); b.setAttribute("aria-pressed",sel===a.id); b.querySelector("i").textContent = "L"+areaLevel(a.id); b.setAttribute("aria-label",a.name+", level "+areaLevel(a.id));
   });
   document.getElementById("fig").classList.toggle("vyb",!!sel);
   document.getElementById("aura").style.background = "linear-gradient("+AREAS.slice().reverse().map(function(a){
@@ -136,5 +136,5 @@ function renderOverview(){
   var b = document.getElementById("questOdkaz"); b.hidden = !ceka; b.textContent = ceka===1?"Na splnění čeká 1 quest":"Na splnění čekají questy: "+ceka;
   document.getElementById("zal").style.display = zalohaChybi()?"":"none";
   document.getElementById("zalT").textContent = zalohaText();
-  renderPostava(); renderVyber(); renderNavykyDne(); renderUkoly(); renderTeloKarta(); renderFinKarta(); renderDny();
+  renderPostava(); renderVyber(); renderElixiry(); renderNavykyDne(); renderUkoly(); renderTeloKarta(); renderFinKarta(); renderDny();
 }

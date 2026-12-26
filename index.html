@@ -15,6 +15,7 @@
 <title>Mapa sebe</title>
 <link rel="stylesheet" href="./vzhled.css">
 <link rel="stylesheet" href="./prehled.css">
+<link rel="stylesheet" href="./elixiry.css">
 <link rel="stylesheet" href="./finance.css">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
@@ -270,33 +271,7 @@
   .imp-sec{font-size:13.5px;color:var(--text);line-height:1.5;margin-bottom:10px}
   .imp-sec:last-child{margin-bottom:0}
   .imp-sl{font-family:var(--f);font-size:12px;color:var(--c);margin-bottom:3px}
-  /* elixíry */
-  #elixiry{margin-top:18px}
-  /* M5 — řádek ikon elixírů + detail pod ním (line-art, princip klidu) */
-  #elixirBar{margin-top:20px}
-  .elx-strip{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
-  .elx-i{width:40px;height:40px;border-radius:50%;border:none;background:none;cursor:pointer;
-    display:flex;align-items:center;justify-content:center;transition:transform .12s, background .2s;
-    -webkit-tap-highlight-color:transparent}
-  .elx-i:active{transform:scale(.9)}
-  .elx-i.locked{opacity:.42}
-  .elx-i.sel{background:var(--bg-soft)}
-  .elx-det{margin-top:14px;background:var(--bg-soft);border-radius:13px;padding:14px 15px;animation:elrIn .22s ease}
-  .elx-det.on{background:var(--panel);box-shadow:0 0 0 1px var(--edge) inset}
   @keyframes elrIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
-  .elx-det-head{display:flex;align-items:center;gap:10px;margin-bottom:9px}
-  .elx-det-ico{flex:none;display:flex;align-items:center;justify-content:center;width:24px;height:24px}
-  .elx-det-nm{flex:1;font-family:var(--fn);font-size:16px;color:var(--text)}
-  .elx-det-state{font-family:var(--f);font-size:12.5px;color:var(--muted);letter-spacing:.03em;white-space:nowrap}
-  .elx-det-eff{font-size:13.5px;color:var(--text)}
-  .elx-det-real{font-size:13px;color:var(--muted);font-style:italic;margin-top:3px}
-  .elx-det-src{font-size:13px;color:var(--muted);font-family:var(--f);margin-top:9px;letter-spacing:.02em}
-  .elx-det-src b{color:var(--text)}
-  .elx-bar{height:5px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:11px}
-  .elx-bar>div{height:100%;border-radius:3px}
-  .elx-teaser{font-size:13.5px;color:var(--text);margin-top:9px;line-height:1.55}
-  .elx-teaser b{color:var(--gold)}
-  .elx-teaser.good{color:var(--zel)}
   .ch-detail{margin-top:12px;padding-top:12px}
   .ch-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
   .ch-dot{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:0 0 10px currentColor}
@@ -539,8 +514,8 @@
 <body>
 
 <header>
-  <h1>Mapa sebe</h1>
-  <div class="sub">verze 61</div>
+  <div class="hlr"><h1>Mapa sebe</h1><div class="sub">verze 62</div></div>
+  <div id="obl" role="group" aria-label="Level oblastí"></div>
 </header>
 
 <main>
@@ -595,8 +570,8 @@
     <div id="app">
       <div id="pan">
         <div id="sc"><div id="fig"></div></div>
-        <div id="obl" role="group" aria-label="Oblasti"></div>
-        <div id="det"><div id="dt" role="status"></div><div id="dtl"><button id="sp" hidden></button><button id="vic" hidden></button></div><div id="chakraDetail"></div></div>
+        <div id="elxH"><b>Elixíry</b><span id="elxN"></span></div><div id="elx" role="group" aria-label="Elixíry"></div>
+        <div id="det"><div id="dt" role="status"></div><div id="dtl"><button id="sp" hidden></button><button id="vic" hidden></button></div><div id="chakraDetail"></div><div id="elxR"></div></div>
       </div>
       <div id="prav">
         <div class="k" id="zal" style="display:none"><span class="dr" id="zalT"></span><button class="odk" data-jdi="nastaveni">Zálohovat</button></div>
@@ -720,10 +695,11 @@
     <div id="habitDetail"></div>
     <div id="questCards"></div>
     <div class="card">
-      <h3>Impuls a elixíry</h3>
-      <div id="impuls"></div>
+      <h3>Elixíry oblasti</h3>
       <div id="elixirBar"></div>
+      <div id="impuls"></div>
     </div>
+    <div class="card"><h3>Vědec a odborník</h3><div id="vedaOblast"></div></div>
     <div class="card">
       <h3>Level oblastí</h3>
       <div id="areaLevelChart"></div>
@@ -738,6 +714,7 @@
       <h3>Série · aktuální a rekord (ve dnech)</h3>
       <div id="streaksPro"></div>
     </div>
+    <p class="note" id="pruvodceN">Průvodce níže je starší text a neprošel kontrolou podle studií. Když se rozchází s Vědcem, platí Vědec.</p>
     <div id="areaFrameWrap">
       <iframe id="areaFrame" title="Průvodce oblastí"></iframe>
       <div id="areaEmpty">
@@ -851,7 +828,7 @@
   <div class="fab"><button class="btn" id="fakZavri">Zavřít bez uložení</button><button class="btn gold" id="fakUloz">Uložit fakturu</button></div>
 </div></div>
 
-<div id="toast"></div>
+<div id="toast" role="status"></div>
 
 <nav>
   <button data-v="zapis"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6.5"/></svg>Návyky</button>
@@ -871,6 +848,8 @@
 <script src="./ucetnictvi.js"></script>
 <script src="./finance.js"></script>
 <script src="./ukoly.js"></script>
+<script src="./veda.js"></script>
+<script src="./elixiry.js"></script>
 <script src="./prehled.js"></script>
 <script src="./sdileni.js"></script>
 <script src="./nastaveni.js"></script>
@@ -1051,12 +1030,15 @@ function srovnejStav(){
     });
     if(Object.keys(n).length) r[d] = n;
   });
-  state.records = r; state.baseXp = Math.max(0,cislo(state.baseXp));
+  state.records = r; _elxClearCache(); if(!DEN.test(state.elixOd)) state.elixOd = shiftDate(todayISO(),1);   /* den zavedení ještě podle původních pravidel, aby body neklesly */
+  if(state.elixVid && typeof state.elixVid==="object"){ var vid = {}; state.habits.forEach(function(h){ var q = Math.min(3,Math.max(0,cislo(state.elixVid[h.id]))); if(q) vid[h.id] = q; }); state.elixVid = vid; } else delete state.elixVid;
+  state.baseXp = Math.max(0,cislo(state.baseXp));
   /* migrace v1 -> v2: doplnit bodování */
   state.habits.forEach(function(h){
     if(h.scoring!=="levels") h.scoring = "binary";
     if(!h.levels || typeof h.levels!=="object") h.levels = {};
     h.weeklyTarget = Math.max(1, +h.weeklyTarget||1);
+    h.drive = (Array.isArray(h.drive)?h.drive:[]).filter(function(x){ return x && DEN.test(x.do) && cislo(x.cil)>=1; }).map(function(x){ return {do:x.do, cil:Math.min(7,Math.round(cislo(x.cil)))}; }).sort(function(a,b){ return a.do<b.do?-1:1; }); if(!h.drive.length) delete h.drive;
   });
   /* v3: projekty pro pracovní modul */
   state.projects = (Array.isArray(state.projects)?state.projects:[]).filter(function(p){ return p && p.id; });
@@ -1166,7 +1148,7 @@ function loadQuests(cb){
 }
 var saveTimer=null;
 function save(){
-  if(typeof _elxClearCache==="function") _elxClearCache();
+  _elxClearCache();
   clearTimeout(saveTimer);
   saveTimer=setTimeout(ulozHned,200);
 }
@@ -1345,116 +1327,23 @@ function areaWeight(areaId){
   });
   return w>0 ? w : 1;
 }
-/* ============ ELIXÍRY (model A: násobič zisku podle aktivního okna) ============
-   Elixír se odemkne streakem/počtem u zdrojového návyku. Dokud je aktivní,
-   aura získaná v ten den se násobí (+bonus). Zisky zůstávají i po vypršení. */
-var ELIXIRS = [
-  {id:"dech_klidu",   name:"Dech klidu",    emoji:"🕊", src:"meditace",     thr:7,   mode:"streak", type:"temp",  dur:3,   bonus:0.05, scope:"all",      real:"nižší stres, klidnější reakce"},
-  {id:"pust_svetla",  name:"Půst světla",   emoji:"☀️", src:"h-pust",       thr:7,   mode:"count",  type:"temp",  dur:3,   bonus:0.06, scope:"all",      real:"odpočinek trávení, jasná hlava"},
-  {id:"sila_korene",  name:"Síla kořene",   emoji:"🪨", src:"fitko",        thr:21,  mode:"streak", type:"temp",  dur:14,  bonus:0.08, scope:"zaklad",   real:"víc energie, pevné tělo"},
-  {id:"spanek_krale", name:"Spánek krále",  emoji:"👑", src:"spanek",       thr:30,  mode:"streak", type:"temp",  dur:14,  bonus:0.05, scope:"all",      real:"regenerace, nálada, paměť"},
-  {id:"zrcadlo",      name:"Zrcadlo pravdy",emoji:"🪞", src:"dohody",       thr:30,  mode:"streak", type:"temp",  dur:30,  bonus:0.10, scope:"autentic", real:"míň dramat, čisté vztahy"},
-  {id:"hluboka",      name:"Hluboká práce", emoji:"🎯", src:"offline",      thr:30,  mode:"streak", type:"temp",  dur:30,  bonus:0.10, scope:"osobnost", real:"víc fokusu, míň roztěkanosti"},
-  {id:"ledovy_stit",  name:"Ledový štít",   emoji:"🛡", src:"h-otuzovani",  thr:90,  mode:"streak", type:"while", dur:0,   bonus:0.05, scope:"zaklad",   real:"odolnost, imunita, vůle"},
-  {id:"ledove_srdce", name:"Ledové srdce",  emoji:"❄️", src:"h-otuzovani",  thr:720, mode:"streak", type:"rok",   dur:365, bonus:0.05, scope:"all",      real:"mistrovství nad nepohodlím"},
-  {id:"ziva_voda",    name:"Živá voda",     emoji:"💧", src:"noalkohol",    thr:365, mode:"streak", type:"perm",  dur:0,   bonus:0.08, scope:"zaklad",   real:"jasná mysl, spánek, zdraví jater"},
-  {id:"kamen_mudrcu", name:"Kámen mudrců",  emoji:"🔮", src:"meditace",     thr:365, mode:"streak", type:"perm",  dur:0,   bonus:0.03, scope:"all",      real:"trvalá vyrovnanost"}
-];
-/* seřazené dny, kdy byl zdrojový návyk splněn (>0) */
-function _elxDone(habitId){
-  var arr=[];
-  for(var d in state.records){ if(d.charAt(0)==="_") continue; if((+state.records[d][habitId]||0)>0) arr.push(d); }
-  arr.sort();
-  return arr;
-}
-/* mapa den → streak (počet po sobě jdoucích dní končících tímto dnem) */
-function _elxStreakMap(doneArr){
-  var map={};
-  for(var i=0;i<doneArr.length;i++){ var d=doneArr[i]; map[d]=(map[shiftDate(d,-1)]||0)+1; }
-  return map;
-}
-/* předpočet dat elixíru (cache v rámci jednoho renderu) */
-var _elxCache={};
-function _elxPData(elx){
-  if(_elxCache[elx.id]) return _elxCache[elx.id];
-  var done=_elxDone(elx.src);
-  var map=_elxStreakMap(done);
-  var set={}; for(var i=0;i<done.length;i++) set[done[i]]=true;
-  var unlock=null;
-  if(elx.mode==="count"){ if(done.length>=elx.thr) unlock=done[elx.thr-1]; }
-  else { for(var j=0;j<done.length;j++){ if(map[done[j]]>=elx.thr){ unlock=done[j]; break; } } }
-  var pd={done:done, map:map, set:set, unlock:unlock};
-  _elxCache[elx.id]=pd;
-  return pd;
-}
-function _elxClearCache(){ _elxCache={}; }
-/* je elixír aktivní v daný den? */
-function _elxActiveOn(elx, dateISO){
-  var pd=_elxPData(elx);
-  if(elx.type==="while") return (pd.map[dateISO]||0)>=elx.thr;
-  if(!pd.unlock || dateISO<pd.unlock) return false;
-  if(elx.type==="perm") return true;
-  if(elx.type==="rok")  return dateISO<=shiftDate(pd.unlock, elx.dur);
-  if(elx.type==="temp"){ for(var k=0;k<elx.dur;k++){ if(pd.set[shiftDate(dateISO,-k)]) return true; } return false; }
-  return false;
-}
-/* násobič aury pro oblast v daný den = 1 + Σ bonusů aktivních elixírů té oblasti */
-function elixirMult(areaId, dateISO){
-  var m=1;
-  for(var i=0;i<ELIXIRS.length;i++){
-    var e=ELIXIRS[i];
-    if(e.scope!=="all" && e.scope!==areaId) continue;
-    if(_elxActiveOn(e, dateISO)) m+=e.bonus;
-  }
-  return m;
-}
-
-/* surová XP oblasti = Σ (body z návyků × podíl × elixírový násobič dne) + overpower + baseXp */
+/* surová XP oblasti = Σ (body z návyků × podíl × násobič elixíru návyku, elixiry.js) + overpower + baseXp */
 function areaRawXP(areaId){
-  var xp = 0, shares = {};
+  var xp = 0, shares = {}, navyk = {};
   state.habits.forEach(function(h){
     var s = habitAreaShare(h, areaId);
     if(h.overpower) s += 0.05;           /* overpower: +5 % do KAŽDÉ oblasti navrch */
-    if(s!==0) shares[h.id] = s;
+    if(s!==0){ shares[h.id] = s; navyk[h.id] = h; }
   });
-  /* má tahle oblast vůbec nějaký elixír? (optimalizace) */
-  var hasElx=false;
-  for(var e=0;e<ELIXIRS.length;e++){ if(ELIXIRS[e].scope==="all"||ELIXIRS[e].scope===areaId){ hasElx=true; break; } }
   for(var date in state.records){
     if(date.charAt(0)==="_") continue;
     var r = state.records[date];
-    var mult = hasElx ? elixirMult(areaId, date) : 1;
-    for(var k in r){ if(shares[k]) xp += (+r[k]||0) * shares[k] * mult; }
+    var mult = elxNasobic(areaId, date);
+    for(var k in r){ if(shares[k]) xp += (+r[k]||0) * shares[k] * mult(navyk[k]); }
   }
   xp += (state.baseXp||0)/AREAS.length;
   return xp;
 }
-/* stav elixíru pro UI (k dnešku) */
-function elixirStatus(elx){
-  var pd=_elxPData(elx);
-  var today=todayISO();
-  var active=_elxActiveOn(elx, today);
-  var learned = elx.type==="while" ? active : !!pd.unlock;
-  var out={id:elx.id, learned:learned, active:active, perm:(elx.type==="perm"), type:elx.type, daysLeft:null, progress:0, metric:0};
-  if(elx.mode==="count"){ out.metric=pd.done.length; }
-  else {
-    /* nejlepší série (kvůli progresu u zamčených — nezkolabuje na 0 mimo dnešek) */
-    var best=0; for(var d in pd.map){ if(pd.map[d]>best) best=pd.map[d]; }
-    out.metric=best;
-  }
-  out.progress = Math.min(1, out.metric/elx.thr);
-  if(active){
-    if(elx.type==="temp"){
-      var lastDone=null;
-      for(var k=0;k<elx.dur;k++){ var dd=shiftDate(today,-k); if(pd.set[dd]){ lastDone=dd; break; } }
-      if(lastDone) out.daysLeft = elx.dur - Math.round((fromISO(today)-fromISO(lastDone))/86400000);
-    } else if(elx.type==="rok" && pd.unlock){
-      out.daysLeft = Math.round((fromISO(shiftDate(pd.unlock,elx.dur))-fromISO(today))/86400000);
-    }
-  }
-  return out;
-}
-
 /* normalizovaná XP = surová × (referenční váha / váha oblasti) */
 function areaXP(areaId){
   return areaRawXP(areaId) * (REF_HABITS / areaWeight(areaId));
@@ -2082,85 +1971,6 @@ function dayOfYear(){
   var d=new Date(), s=new Date(d.getFullYear(),0,0);
   return Math.floor((d-s)/86400000);
 }
-/* ---- M5: elixíry — jemný accordion s line-art ikonami (princip klidu) ---- */
-var selElixir = null;
-function habitNameById(id){
-  var h=(state.habits||[]).filter(function(x){return x.id===id;})[0];
-  return h ? h.name : id;
-}
-/* jemné tenké line-art ikony (24×24, currentColor) — ladí s prémiovým vzhledem */
-var ELX_ICON = {
-  dech_klidu:   '<path d="M4 13.5Q12 8 20 13.5"/><path d="M5.5 17.5Q12 12.5 18.5 17.5"/>',
-  pust_svetla:  '<circle cx="12" cy="12" r="3.8"/><path d="M12 2.6v2.4M12 19v2.4M2.6 12H5M19 12h2.4M5.2 5.2 6.9 6.9M17.1 17.1 18.8 18.8M18.8 5.2 17.1 6.9M6.9 17.1 5.2 18.8"/>',
-  sila_korene:  '<path d="M3 19 9 9l4 6 2-3 6 7z"/>',
-  spanek_krale: '<path d="M4.5 18.2h15M5 18.2 3.9 9.3l4.6 3.7L12 5.2l3.5 7.8 4.6-3.7-1.1 8.9z"/>',
-  zrcadlo:      '<path d="M12 3 19 12 12 21 5 12z"/>',
-  hluboka:      '<circle cx="12" cy="12" r="7.8"/><circle cx="12" cy="12" r="3.2"/>',
-  ledovy_stit:  '<path d="M12 3 19 6v5c0 5-3 8.2-7 10-4-1.8-7-5-7-10V6z"/>',
-  ledove_srdce: '<path d="M12 2.5v19M3.8 7.2 20.2 16.8M20.2 7.2 3.8 16.8"/>',
-  ziva_voda:    '<path d="M12 3.2c4 5 6 8 6 10.8a6 6 0 0 1-12 0c0-2.8 2-5.8 6-10.8z"/>',
-  kamen_mudrcu: '<path d="M8 4.5h8l4 7.5-4 7.5H8l-4-7.5z"/>'
-};
-function elxIcon(id){
-  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">'+(ELX_ICON[id]||"")+'</svg>';
-}
-function elxScopeColor(e){
-  return e.scope==="all" ? "var(--gold)" : (((AREAS.filter(function(x){return x.id===e.scope;})[0])||{}).color||"var(--gold)");
-}
-function renderElixirs(){
-  var el=document.getElementById("elixirBar"); if(!el) return;
-  var stats=ELIXIRS.map(function(e){ return {e:e, s:elixirStatus(e)}; }).filter(function(o){ return o.s.learned || state.habits.some(function(h){ return h.id===o.e.src; }); });
-  function rank(o){ if(o.s.active) return 0; if(o.s.learned) return 1; return 2; }
-  stats.sort(function(a,b){ return rank(a)-rank(b); });
-
-  var strip=stats.map(function(o){
-    var e=o.e, s=o.s;
-    var cls = s.active ? "on" : (s.learned ? "learned" : "locked");
-    var sel = (selElixir===e.id) ? " sel" : "";
-    var color = elxScopeColor(e);
-    var iconColor = cls==="locked" ? "var(--muted)" : color;
-    var ring = (selElixir===e.id) ? ("box-shadow:0 0 0 1.5px "+color+" inset;") : "";
-    return '<button class="elx-i '+cls+sel+'" data-id="'+esc(e.id)+'" title="'+esc(e.name)+'" style="color:'+iconColor+';'+ring+'">'+elxIcon(e.id)+'</button>';
-  }).join("");
-
-  el.innerHTML='<div class="elx-strip">'+strip+'</div>'+elixDetailHTML();
-  el.querySelectorAll(".elx-i").forEach(function(b){
-    b.addEventListener("click", function(){
-      var id=b.getAttribute("data-id");
-      selElixir = (selElixir===id) ? null : id;   /* toggle: druhý ťuk zavře */
-      renderElixirs();
-    });
-  });
-}
-function elixDetailHTML(){
-  var e=ELIXIRS.filter(function(x){return x.id===selElixir;})[0];
-  if(!e) return "";
-  var s=elixirStatus(e);
-  var cls = s.active ? "on" : (s.learned ? "learned" : "locked");
-  var color = elxScopeColor(e);
-  var scope = e.scope==="all" ? "do všech oblastí" : ("k oblasti "+((AREAS.filter(function(x){return x.id===e.scope;})[0]||{}).name||e.scope));
-  var src=habitNameById(e.src);
-  var unit=e.mode==="count"?"×":" dní v řadě";
-  var state = s.active ? (s.perm ? "trvalý" : (s.daysLeft!=null ? "aktivní · zbývá "+s.daysLeft+" dní" : "aktivní"))
-            : (s.learned ? "naučeno" : "zamčeno");
-  var teaser;
-  if(s.active) teaser = s.perm ? '<div class="elx-teaser good">✦ Trvalý zisk — máš ho napořád</div>'
-                               : '<div class="elx-teaser good">✦ Právě tě posiluje</div>';
-  else if(s.learned) teaser = '<div class="elx-teaser">Obnovíš opakováním návyku <b>'+esc(src)+'</b></div>';
-  else { var remain=Math.max(0, e.thr - s.metric);
-    teaser = '<div class="elx-bar"><div style="width:'+Math.round(s.progress*100)+'%;background:'+color+'"></div></div>'+
-      '<div class="elx-teaser">Ještě <b>'+remain+unit+'</b> <b>'+esc(src)+'</b> a získáš <b>+'+Math.round(e.bonus*100)+' %</b></div>'; }
-  return '<div class="elx-det '+cls+'">'+
-    '<div class="elx-det-head"><span class="elx-det-ico" style="color:'+(cls==="locked"?"var(--muted)":color)+'">'+elxIcon(e.id)+'</span>'+
-      '<span class="elx-det-nm">'+esc(e.name)+'</span>'+
-      '<span class="elx-det-state">'+state+'</span></div>'+
-    '<div class="elx-det-eff">+'+Math.round(e.bonus*100)+' % <b style="color:'+color+'">'+scope+'</b></div>'+
-    '<div class="elx-det-real">'+esc(e.real)+'</div>'+
-    '<div class="elx-det-src">ze série <b>'+esc(src)+'</b> · '+e.thr+(e.mode==="count"?"×":" dní")+'</div>'+
-    teaser+
-  '</div>';
-}
-
 /* jemné line-art ikony krátkých činů (ladí s appkou) */
 var SA_ICON = {
   spanek:        '<path d="M20.5 15A8.2 8.2 0 1 1 9 3.5 6.6 6.6 0 0 0 20.5 15Z"/>',                 /* měsíc */
@@ -2203,7 +2013,7 @@ function impDetailHTML(){
   var dstr = decay===1 ? "1 den" : (decay+" dny");
   var gam="Krátký čin s okamžitým dopadem — dnešním splněním rozzáříš oblast "+(a?a.name:o.area)+
           " a nakrátko zvedneš svůj aktuální stav (impuls opadá za "+dstr+").";
-  var impact=IMPACT[o.id]||"";
+  var impact=dopad(o.id)||"";
   return '<div class="imp-det" style="--c:'+col+'">'+
     '<div class="imp-det-head"><span class="imp-det-ico">'+saIconBig(o.id)+'</span>'+esc(o.label)+
       '<span class="imp-det-arr">→</span><b style="color:'+col+'">'+(a?esc(a.name):o.area)+'</b></div>'+
@@ -2695,6 +2505,7 @@ document.getElementById("habitSettings").addEventListener("input", function(ev){
   var f = ev.target.getAttribute("data-f");
   if(h && f){
     if(f==="area") delete h.split;   /* ručně změněná oblast: body jdou celé do ní, ne podle původního rozdělení */
+    if(f==="weeklyTarget" || f==="type") elxZmenaCile(h);
     h[f] = (f==="weeklyTarget") ? Math.min(7, Math.max(1, +ev.target.value||1)) : ev.target.value;
     save();
     if(f==="scoring" || f==="type") renderSettings(); /* zobrazit/skrýt editor úrovní a ×/týden */
@@ -2736,7 +2547,7 @@ function download(name, text, mime){
 document.getElementById("expJson").addEventListener("click", function(){
   download("mapa-sebe-zaloha-"+todayISO()+".json",
     JSON.stringify({verze:"tracker-1.0", exportováno:todayISO(),
-      habits:state.habits, records:state.records, baseXp:state.baseXp, projects:state.projects,
+      habits:state.habits, records:state.records, baseXp:state.baseXp, elixOd:state.elixOd, elixVid:state.elixVid, projects:state.projects,
       workHistory:state.workHistory, questsDone:state.questsDone, schemaV7:state.schemaV7,
       telo:state.telo, finance:state.finance, faktury:state.faktury, odberatele:state.odberatele, dodavatel:state.dodavatel, zamestnani:state.zamestnani, ukoly:state.ukoly, vzhled:state.vzhled}, null, 2),
     "application/json");
@@ -3061,6 +2872,7 @@ function importuj(text){
   function slouc(stare, nove){ var ids = {}; nove.forEach(function(x){ ids[x.id]=1; }); return stare.filter(function(x){ return !ids[x.id]; }).concat(nove); }
   if(navyky){
     state.habits = data.habits; state.records = obj(data.records)?data.records:{}; state.baseXp = data.baseXp;
+    state.elixOd = data.elixOd; state.elixVid = data.elixVid;   /* starší záloha je nemá: elixíry začnou zítřkem, body do té doby zůstanou */
     if(obj(data.questsDone)) state.questsDone = data.questsDone;   /* splněné questy patří k sadě návyků */
   }
   if(Array.isArray(data.projects)) state.projects = data.projects;
@@ -3092,36 +2904,6 @@ var AREA_WIDGETS = {
 var selArea = "zaklad";
 
 /* ===== M10 — reálný dopad návyku (stručně, dle widgetů) ===== */
-var IMPACT = {
-  behkolo:"Kardio zvyšuje BDNF (růstový faktor mozku), zlepšuje náladu a spánek.",
-  fitko:"Silový trénink buduje svaly i kosti a zvyšuje inzulinovou citlivost — chrání tělo na desítky let.",
-  "h-finance":"Přehled o penězích snižuje chronický stres a rozhodovací únavu.",
-  "h-otuzovani":"Chlad aktivuje hnědý tuk, posiluje imunitu a trénuje odolnost vůči stresu.",
-  noalkohol:"Bez alkoholu se zlepší spánek, regenerace jater, energie i nálada.",
-  priroda:"Čas v přírodě snižuje kortizol, krevní tlak i zánětlivé markery.",
-  spanek:"Spánek čistí mozek (glymfatický systém), konsoliduje paměť a obnovuje hormony.",
-  strava:"Skutečné jídlo živí mikrobiom, stabilizuje energii a tlumí zánět.",
-  yoga:"Jóga uvolňuje fascie, protahuje psoas a aktivuje parasympatikus (klid).",
-  "h-hrani":"Hra a smích uvolňují endorfiny a snižují stresové hormony.",
-  "h-prozitek":"Vědomé prožití posiluje vděčnost — prokazatelně zvyšuje spokojenost.",
-  "h-tvoreni":"Tvorba spouští flow a odměnové dráhy — hluboká radost bez závislosti.",
-  dailyplan:"Plánování snižuje rozhodovací únavu a zvyšuje pocit kontroly.",
-  ejakulace:"Retence zvedá testosteron a tah; energii lze nasměrovat do tvorby.",
-  "h-pust":"Půst spouští autofagii (úklid buněk), zlepšuje inzulinovou citlivost a jasnost mysli.",
-  offline:"Méně scrollování = víc dopaminové rovnováhy, fokusu a klidu.",
-  porn:"Bez pornografie se obnovuje citlivost odměnového systému a skutečná touha.",
-  "h-pratele":"Kvalitní vztahy jsou #1 prediktor dlouhověkosti a štěstí (Harvard).",
-  "h-zena":"Blízkost a dotyk uvolňují oxytocin — pouto, klid, důvěra.",
-  rodina:"Přítomný čas s dětmi utváří jejich i tvůj emoční mozek.",
-  denik:"Psaní o emocích snižuje jejich intenzitu a posiluje imunitu (Pennebaker).",
-  "h-sdileni":"Sdílení a zranitelnost prohlubují vztahy a snižují stres.",
-  cteni:"Čtení buduje slovní zásobu, empatii a kognitivní rezervu proti stárnutí.",
-  palac:"Paměťové techniky posilují hipokampus a rychlost vybavování.",
-  vzdelavani:"Vědomé studium tvoří nové synapse — mozek roste jako sval.",
-  dohody:"Čtyři dohody snižují drama, úzkost a energetické ztráty ega.",
-  "h-modlitba":"Modlitba a vděčnost aktivují parasympatikus a posilují pocit smyslu.",
-  meditace:"Meditace mění strukturu mozku (šedá hmota), snižuje kortizol, zvyšuje GABA."
-};
 var selMapHabit = null;
 
 /* myšlenková mapa: oblast uprostřed, návyky kolem; milník = rozsvícený uzel */
@@ -3168,7 +2950,7 @@ function renderHabitDetailPanel(){
   var st=habitStats(h);
   var area=AREAS.filter(function(a){return a.id===h.area;})[0];
   var col=area?area.color:"#A9822C";
-  var motiv=habitMotiv(h), impact=IMPACT[h.id]||"";
+  var motiv=habitMotiv(h), impact=dopad(h.id)||"";
   var hasWidget=!!AREA_WIDGETS[h.area];
   el.innerHTML='<div class="hd-card" style="--c:'+col+'">'+
     '<div class="hd-head"><span class="hd-nm">'+(h.main?'<span class="hstar">★</span>':'')+esc(h.name)+'</span>'+
@@ -3210,7 +2992,7 @@ function renderOblasti(){
   document.getElementById("mindMap") && renderMindMap(selArea);
   renderHabitDetailPanel();
 
-  renderImpuls(); renderElixirs(); renderYearChart(); renderAreaLevelChart(); renderQuestCards(); renderStreaksPro();
+  renderImpuls(); renderElixiryOblasti(); renderYearChart(); renderAreaLevelChart(); renderQuestCards(); renderStreaksPro();
 
   /* widget — načítat až při zobrazení (šetří data i baterii) */
   var frame = document.getElementById("areaFrame");
@@ -3260,14 +3042,14 @@ function otevri(v){
   stranka = v;
   document.querySelectorAll("nav button").forEach(function(b){ var on = b.getAttribute("data-v")===v; b.classList.toggle("on",on); if(on) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
   document.querySelectorAll(".view").forEach(function(x){ x.classList.toggle("on",x.id==="view-"+v); });
-  document.querySelector("main").classList.toggle("siroky",v==="prehled");
+  document.querySelector("main").classList.toggle("siroky",v==="prehled"); document.getElementById("obl").hidden = v!=="prehled";
   vykresli(); window.scrollTo(0,0);
 }
 document.querySelectorAll("nav button").forEach(function(b){ b.addEventListener("click",function(){ otevri(b.getAttribute("data-v")); }); });
 
 load();
 Vzhled.pouzij(state.vzhled.rezim); Vzhled.priZmene(vykresli);
-initTelo(); initFinance(); initFaktury(); initFirmy(); initUcto(); initZam(); initUkoly(); initPrehled(); initNastaveni(); initMainHabits();
+initTelo(); initFinance(); initFaktury(); initFirmy(); initElixiry(); initUcto(); initZam(); initUkoly(); initPrehled(); initNastaveni(); initMainHabits();
 otevri(/^#(zapis|telo|finance|oblasti|nastaveni)$/.test(location.hash)?location.hash.slice(1):"prehled");
 loadQuests(vykresli);
 
