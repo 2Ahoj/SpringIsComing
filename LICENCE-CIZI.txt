@@ -2,3 +2,6 @@ Cizí soubory v repozitáři
 pisma/figtree*.woff2   Figtree, SIL Open Font License 1.1, https://github.com/erikdkennedy/figtree
 pisma/syne*.woff2      Syne, SIL Open Font License 1.1, https://gitlab.com/bonjour-monde/fonderie/syne-typeface
 xlsx.mini.min.js       SheetJS Community Edition 0.18.5, Apache License 2.0, https://sheetjs.com
+pisma/figtree-*.ttf      Figtree převedený na TTF pro PDF, SIL Open Font License 1.1
+jspdf.umd.min.js        jsPDF 4.2.1, MIT, https://github.com/parallax/jsPDF
+qrcode.js               qrcode-generator 2.0.4, MIT, Kazuhiko Arase

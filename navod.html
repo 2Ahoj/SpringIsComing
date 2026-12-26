@@ -23,7 +23,7 @@ button{font:600 16px var(--f);min-height:46px;border:0;border-radius:23px;paddin
 <a href="./index.html">Zpět do appky</a>
 <h1>Mapa sebe: návod</h1>
 <p>Návyky, úkoly, tělo a finance na jednom místě. Všechno se ukládá jen v zařízení, kde to zapíšeš.</p>
-<nav aria-label="Obsah"><a href="#instalace">1. Dát appku na plochu</a><a href="#navyky">2. Zapsat návyky</a><a href="#prehled">3. Číst Přehled a čakry</a><a href="#ukoly">4. Úkoly</a><a href="#telo">5. Tělo, Garmin a váha</a><a href="#finance">6. Finance a práce</a><a href="#oblasti">7. Oblasti, questy a elixíry</a><a href="#vzhled">8. Barvy a tmavý režim</a><a href="#zaloha">9. Záloha a nové zařízení</a><a href="#sdileni">10. Sdílet appku</a><a href="#soukromi">11. Soukromí</a><a href="#potize">12. Když něco nejde</a></nav>
+<nav aria-label="Obsah"><a href="#instalace">1. Dát appku na plochu</a><a href="#navyky">2. Zapsat návyky</a><a href="#prehled">3. Číst Přehled a čakry</a><a href="#ukoly">4. Úkoly</a><a href="#telo">5. Tělo, Garmin a váha</a><a href="#finance">6. Finance a faktury</a><a href="#oblasti">7. Oblasti, questy a elixíry</a><a href="#vzhled">8. Barvy a tmavý režim</a><a href="#zaloha">9. Záloha a nové zařízení</a><a href="#sdileni">10. Sdílet appku</a><a href="#soukromi">11. Soukromí</a><a href="#potize">12. Když něco nejde</a></nav>
 
 <h2 id="instalace">1. Dát appku na plochu</h2>
 <h3>iPhone a iPad</h3><ol><li>Otevři odkaz v Safari.</li><li>Klepni na tlačítko Sdílet (čtverec se šipkou).</li><li>Vyber Přidat na plochu a potvrď.</li></ol>
@@ -49,9 +49,13 @@ button{font:600 16px var(--f);min-height:46px;border:0;border-radius:23px;paddin
 <h3>Ze souboru</h3><ol><li>V aplikaci hodinek nebo váhy stáhni data jako CSV nebo JSON.</li><li>V Tělo najdi kartu Garmin Cirqa a váha ETA a vyber soubor.</li><li>Pod tlačítkem se vypíše, kolik hodnot přibylo a které sloupce appka nepoznala.</li></ol>
 <p>Ručně zapsaná hodnota má přednost před hodnotou ze souboru. Automatické stahování z Garminu a z váhy zatím hotové není.</p>
 
-<h2 id="finance">6. Finance a práce</h2>
-<ol><li>Dole klepni na Finance.</li><li>Přepni Výdaj nebo Příjem, zadej částku a kategorii.</li><li>Klepni na Zapsat. Nahoře vidíš, kolik v měsíci zbývá.</li></ol>
-<p>Odpracované hodiny zapíšeš na stránce Návyky v části Práce. Nejdřív tam přidej projekt a jeho sazbu. Do bilance se práce nepočítá, výplatu zapiš jako příjem.</p>
+<h2 id="finance">6. Finance, faktury a účetnictví</h2>
+<h3>Hodiny</h3><ol><li>Dole klepni na Finance.</li><li>Přes Zakázky a sazby přidej zakázku, firmu a hodinovou sazbu. Zakázku za pevnou cenu označ po skončení jako dokončenou.</li><li>Vyber zakázku a den, napiš hodiny a klepni na Zapsat hodiny.</li></ol>
+<h3>Faktury</h3><ol><li>V Nastavení otevři kartu Fakturace a účetnictví a vyplň svoje údaje.</li><li>V kartě Faktury vidíš, co je v měsíci odpracované a nevyfakturované. Klepni na Vystavit fakturu.</li><li>Doplň adresu a IČO odběratele. Příště se vyplní samy.</li><li>Ulož fakturu, klepni na ni v seznamu a stáhni nebo pošli PDF. Je v něm QR platba.</li><li>Když přijdou peníze, zapiš u faktury den a částku. Může to být i jen část.</li></ol>
+<p>Pod seznamem vidíš za celý rok, kolik jsi vyfakturoval, kolik klienti zaplatili a kolik zbývá. Hodiny z vystavené faktury se podruhé nenabídnou. Starší faktura se nemaže, ale stornuje, aby číslo zůstalo v řadě. Faktury jsou jen pro neplátce DPH.</p>
+<h3>Výplata ze zaměstnání</h3><ol><li>V Nastavení otevři kartu Zaměstnání a výplata a zaškrtni Mám zaměstnání.</li><li>Napiš čistou mzdu, den výplaty a přidej bonusy: měsíční, čtvrtletní, pololetní nebo roční.</li><li>Ve Finance se každý měsíc ukáže karta Výplata s očekávanými částkami. Oprav je podle skutečnosti a klepni na Výplata přišla.</li></ol>
+<h3>Výdaje</h3><ol><li>V kartě Výdaje za měsíc napiš součet u každé kategorie.</li><li>Stálé částky doplní tlačítko Převzít částky z minulého měsíce.</li><li>Jeden konkrétní výdaj nebo mzdu zapíšeš v Jednotlivý příjem nebo výdaj.</li></ol>
+<h3>Účetnictví</h3><p>Roční přehled počítá příjmy podle dne zaplacení a výdaje z kategorie Podnikání, nebo procentem z příjmů podle Nastavení. Tlačítko Stáhnout pro účetní uloží Excel s fakturami, příjmy a výdaji. Daň ani pojistné appka nepočítá a daňové přiznání nenahrazuje.</p>
 
 <h2 id="oblasti">7. Oblasti, questy a elixíry</h2>
 <ul><li><b>Level oblasti</b> roste s body za návyky.</li><li><b>Quest</b> je úkol, který potvrdí postup na další level. Objeví se, až máš dost bodů.</li><li><b>Elixír</b> je bonus za dlouhou sérii jednoho návyku.</li><li>Dole na stránce je průvodce oblastí, zatím pro Základ, Mentalitu a Duchovní.</li></ul>
@@ -68,7 +72,7 @@ button{font:600 16px var(--f);min-height:46px;border:0;border-radius:23px;paddin
 <p>Každý, komu odkaz pošleš, dostane vlastní prázdnou appku s krátkou sadou návyků. Tvoje záznamy neuvidí a ty neuvidíš jeho.</p>
 
 <h2 id="soukromi">11. Soukromí</h2>
-<ul><li>Appka nemá účet, server ani reklamu. Nic, co zapíšeš, neodesílá.</li><li>Záznamy uvidí každý, kdo má přístup k odemčenému zařízení. Zamykej ho.</li><li>Soubor se zálohou není zašifrovaný. Nikomu ho neposílej.</li><li>Průvodci na stránce Oblasti si stahují písma od Googlu. Tvoje záznamy se při tom neposílají.</li></ul>
+<ul><li>Appka nemá účet, server ani reklamu. Nic, co zapíšeš, neodesílá.</li><li>Záznamy uvidí každý, kdo má přístup k odemčenému zařízení. Zamykej ho.</li><li>Soubor se zálohou není zašifrovaný a obsahuje i faktury a číslo účtu. Nikomu ho neposílej.</li><li>Průvodci na stránce Oblasti si stahují písma od Googlu. Tvoje záznamy se při tom neposílají.</li></ul>
 
 <h2 id="potize">12. Když něco nejde</h2>
 <ul><li><b>Vidím starou verzi.</b> Zavři appku úplně a otevři ji znovu s připojením k internetu. Číslo verze je nahoře pod názvem.</li><li><b>Nic se neukládá.</b> Neotvírej appku v anonymním okně. Po jeho zavření data zmizí.</li><li><b>Soubor z hodinek se nenačetl.</b> Pod tlačítkem je napsané proč. Datum musí být ve tvaru 2026-12-26 nebo 26. 12. 2026.</li><li><b>Postava se nehýbe.</b> Zařízení má zapnuté omezení pohybu.</li></ul>

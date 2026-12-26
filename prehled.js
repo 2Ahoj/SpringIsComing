@@ -114,10 +114,10 @@ function renderTeloKarta(){
   document.getElementById("mer").innerHTML = nic ? '<p class="dr" style="grid-column:1/-1">Zatím žádné měření. Zapiš váhu nebo nahraj soubor z Garminu či z váhy.</p>' : h;
 }
 function renderFinKarta(){
-  var s = finSouhrn(state.finance,todayISO().slice(0,7)), p = s.prijem?Math.round(s.vydaj/s.prijem*100):0;
-  document.getElementById("finK").innerHTML = !s.seznam.length ? '<p class="dr">Tento měsíc zatím žádné položky.</p>' :
-    '<div class="big">'+finKc(s.prijem-s.vydaj)+'</div><p class="dr">'+(s.prijem?"zbývá z příjmů "+fmtKc(s.prijem):"příjem zatím nezapsaný")+'</p>'+
-    (s.prijem?'<div class="pruh"><i style="width:'+Math.min(100,p)+'%"></i></div>':"")+'<p class="dr">utraceno '+fmtKc(s.vydaj)+(s.prijem?", tedy "+p+" %":"")+'</p>';
+  var m = todayISO().slice(0,7), s = finSouhrn(finVse(),m), w = monthWork(m), n = fakNezaplaceno(), p = s.prijem?Math.round(s.vydaj/s.prijem*100):0;
+  document.getElementById("finK").innerHTML = '<div class="big">'+fmtKc(w.money||s.prijem)+'</div><p class="dr">'+(w.money?'vyděláno prací, '+String(Math.round(w.hours*100)/100).replace(".",",")+' h':'přijato tento měsíc')+'</p>'+
+    (s.prijem?'<div class="pruh"><i style="width:'+Math.min(100,p)+'%"></i></div>':"")+'<p class="dr">'+(w.money?'přijato '+fmtKc(s.prijem)+', ':'')+"výdaje "+fmtKc(s.vydaj)+'</p>'+
+    (n.n?'<p class="dr">na faktury čeká '+kcPresne(n.kc)+(n.po?', <b style="color:var(--cerv)">po splatnosti '+kcPresne(n.po)+'</b>':"")+'</p>':"");
 }
 function renderDny(){
   var sel = openChakraArea, d = shiftDate(todayISO(),-13), n = state.habits.length||1, h = "", l = "", s = 0;

@@ -15,6 +15,7 @@
 <title>Mapa sebe</title>
 <link rel="stylesheet" href="./vzhled.css">
 <link rel="stylesheet" href="./prehled.css">
+<link rel="stylesheet" href="./finance.css">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{background:var(--bg);color:var(--text);font-family:var(--f);
@@ -525,12 +526,9 @@
   #finSouhrn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   #finSouhrn span{display:block;font-size:13px;color:var(--muted)} #finSouhrn b{font-size:19px;font-variant-numeric:tabular-nums}
   #finSouhrn .bil{grid-column:1/-1;border-top:1px solid var(--line);padding-top:9px} #finSouhrn .bil b{font-size:28px;color:var(--gold)}
-  #finPrace{font-size:13px;color:var(--muted);line-height:1.5;margin-top:10px}
   #finTyp{display:flex;gap:6px;margin-bottom:10px} #finTyp button{flex:1;min-height:42px;border:1px solid var(--line);border-radius:9px;
     background:var(--panel);color:var(--muted);font-family:var(--f);font-size:14px;cursor:pointer}
   #finTyp button.on{border-color:var(--edge);color:var(--gold);background:var(--vyber)}
-  .fk{display:grid;grid-template-columns:minmax(0,1fr) auto;font-size:13.5px;gap:4px 10px;margin-bottom:10px} .fk b{font-weight:500}
-  .fk>i{grid-column:1/-1;height:6px;border-radius:9px;background:var(--line);overflow:hidden} .fk i i{display:block;height:100%;background:var(--edge)}
   .fr{display:grid;grid-template-columns:44px minmax(0,1fr) auto 36px;gap:8px;align-items:center;font-size:13.5px;padding:7px 0;border-bottom:1px solid var(--line)}
   .fr small{display:block;color:var(--muted);overflow-wrap:anywhere} .fr b{font-weight:600;font-variant-numeric:tabular-nums} .fr b.prijem{color:var(--zel)}
   .fr button{height:36px;background:none;border:none;color:var(--muted);font-size:19px;cursor:pointer}
@@ -542,7 +540,7 @@
 
 <header>
   <h1>Mapa sebe</h1>
-  <div class="sub">verze 59</div>
+  <div class="sub">verze 60</div>
 </header>
 
 <main>
@@ -607,7 +605,7 @@
           <form id="ukForm"><input id="ukText" maxlength="300" placeholder="Nový úkol" aria-label="Nový úkol" autocomplete="off"><input type="date" id="ukDatum" aria-label="Termín, nepovinný"><button id="ukPridat">Přidat</button></form>
           <div id="ukSeznam"></div></div>
         <div class="k"><div class="kh"><h3>Tělo</h3></div><div id="mer"></div><button class="odk" data-jdi="telo">Zapsat nebo nahrát měření</button></div>
-        <div class="k"><div class="kh"><h3>Finance</h3><span>tento měsíc</span></div><div id="finK"></div><button class="odk" data-jdi="finance">Zapsat výdaj nebo příjem</button></div>
+        <div class="k"><div class="kh"><h3>Finance</h3><span>tento měsíc</span></div><div id="finK"></div><button class="odk" data-jdi="finance">Zapsat hodiny nebo výdaje</button></div>
       </div>
       <div class="k"><div class="kh"><h3>Posledních 14 dní</h3><span id="dn"></span></div><div id="dny"></div><div id="dnl"></div></div>
     </div>
@@ -638,20 +636,54 @@
   <!-- ============ FINANCE ============ -->
   <section class="view" id="view-finance">
     <div id="finNav"><button class="ybtn" id="finPred" aria-label="Předchozí měsíc">‹</button><b id="finLbl"></b><button class="ybtn" id="finDalsi" aria-label="Další měsíc">›</button></div>
-    <div class="card"><div id="finSouhrn"></div><div id="finPrace"></div></div>
+    <div class="card"><div id="finSouhrn"></div></div>
     <div class="card">
-      <h3>Nová položka</h3>
-      <div id="finTyp"><button data-t="vydaj">Výdaj</button><button data-t="prijem">Příjem</button></div>
+      <h3>Zapsat hodiny</h3>
+      <div class="pole">
+        <label class="cela">Zakázka<select id="hodProj"></select></label>
+        <label>Den<input type="date" id="hodDen"></label>
+        <label>Hodiny<input type="text" inputmode="decimal" id="hodKolik" placeholder="např. 7,5"></label>
+      </div>
+      <button class="btn gold" id="hodZapis">Zapsat hodiny</button>
+      <button class="btn" id="hodZakazky">Zakázky a sazby</button>
+    </div>
+    <div class="card" id="vypKarta">
+      <h3>Výplata</h3>
+      <div class="dvoje" id="vypPole"></div>
+      <div class="note" id="vypStav"></div>
+      <button class="btn gold" id="vypZapis"></button>
+    </div>
+    <div class="card">
+      <h3>Faktury</h3>
+      <div id="fakK"></div>
+      <div id="fakSum"></div>
+      <div id="fakSeznam"></div>
+      <button class="btn" id="fakNova" style="margin-top:12px">Nová faktura bez hodin</button>
+      <div id="fakPor"></div>
+    </div>
+    <div class="card">
+      <h3>Výdaje za měsíc</h3>
+      <div class="dvoje" id="finMes"></div>
+      <button class="btn" id="finMinule">Převzít částky z minulého měsíce</button>
+    </div>
+    <div class="card">
+      <h3>Účetnictví <span id="ucRok"></span></h3>
+      <div id="ucTelo"></div>
+      <button class="btn" id="ucXlsx">Stáhnout pro účetní (Excel)</button>
+    </div>
+    <button class="btn" id="finNast" style="width:100%;margin-bottom:14px">Nastavit výplatu, bonusy a fakturaci</button>
+    <details class="card"><summary>Jednotlivý příjem nebo výdaj</summary>
+      <div id="finTyp"><button data-t="prijem">Příjem</button><button data-t="vydaj">Výdaj</button></div>
       <div class="pole">
         <label>Částka (Kč)<input type="text" inputmode="decimal" id="finCastka"></label>
         <label>Datum<input type="date" id="finDatum"></label>
         <label class="cela">Kategorie<select id="finKategorie"></select></label>
-        <label class="cela">Poznámka<input type="text" id="finPozn"></label>
+        <label class="cela">Poznámka nebo číslo dokladu<input type="text" id="finPozn"></label>
       </div>
       <button class="btn gold" id="finPridat">Zapsat</button>
-    </div>
-    <div class="card"><h3>Výdaje podle kategorií</h3><div id="finKat"></div></div>
-    <div class="card"><h3>Položky měsíce</h3><div id="finSeznam"></div></div>
+      <div class="note">Platby faktur a výplatu sem nepiš, připočtou se ze svých karet.</div>
+    </details>
+    <details class="card"><summary>Všechny položky měsíce</summary><div id="finSeznam"></div></details>
     <div class="card">
       <h3 style="display:flex;align-items:center;justify-content:space-between">
         <span>Práce · Kč a hodiny po měsících</span>
@@ -723,6 +755,36 @@
       <button class="btn gold" id="sdilet">Sdílet appku</button>
       <div class="note">Pošle se jen odkaz na prázdnou appku. Tvoje záznamy zůstanou v tomto zařízení a nikdo jiný je neuvidí.</div>
     </div>
+    <details class="card" id="zamKarta"><summary>Zaměstnání a výplata</summary>
+      <label class="prep"><input type="checkbox" id="zamAno"> Mám zaměstnání</label>
+      <div id="zamTelo">
+        <div class="pole">
+          <label class="cela">Zaměstnavatel<input type="text" data-z="firma"></label>
+          <label>Čistá mzda (Kč)<input type="text" inputmode="decimal" data-z="mzda"></label>
+          <label>Den výplaty<input type="text" inputmode="numeric" data-z="den"></label>
+          <label>Od měsíce<input type="month" data-z="od"></label>
+          <label>Do měsíce<input type="month" data-z="po"></label>
+        </div>
+        <h3>Bonusy</h3>
+        <div id="zamBonusy"></div>
+        <button class="btn" id="zamBonus">Přidat bonus</button>
+        <div class="note">Piš čisté částky, které přijdou na účet. Ve Finance pak každý měsíc výplatu jen potvrdíš nebo opravíš.</div>
+      </div>
+    </details>
+    <details class="card" id="dodKarta"><summary>Fakturace a účetnictví</summary>
+      <div class="pole">
+        <label class="cela">Jméno a příjmení nebo firma<input type="text" data-d="nazev" autocomplete="name"></label>
+        <label class="cela">Adresa sídla<textarea data-d="adresa"></textarea></label>
+        <label>IČO<input type="text" inputmode="numeric" data-d="ico"></label>
+        <label>Splatnost (dní)<input type="text" inputmode="numeric" data-d="dni"></label>
+        <label class="cela">Číslo účtu<input type="text" data-d="ucet" placeholder="123456789/0800"></label>
+        <label class="cela">E-mail nebo telefon<input type="text" data-d="kontakt"></label>
+        <label class="cela">Zápis v rejstříku<input type="text" data-d="zapis"></label>
+        <label class="cela">Výdaje v účetnictví<select data-d="vydaje"><option value="0">skutečné podle dokladů</option><option value="80">paušál 80 % (řemeslné živnosti, zemědělství)</option><option value="60">paušál 60 % (ostatní živnosti)</option><option value="40">paušál 40 % (svobodná povolání)</option><option value="30">paušál 30 % (nájem obchodního majetku)</option></select></label>
+      </div>
+      <p class="fch" id="dodChyba" role="alert"></p>
+      <div class="note">Faktury jsou pro neplátce DPH. Údaje zůstávají v tomto zařízení.</div>
+    </details>
     <div class="card">
       <h3>Návyky</h3>
       <div id="habitSettings"></div>
@@ -738,7 +800,7 @@
       <button class="btn" id="impJson">Vložit zálohu jako text</button>
       <textarea id="importArea" placeholder="Sem vlož JSON zálohu…" spellcheck="false"></textarea>
       <button class="btn" id="impConfirm" style="display:none">Potvrdit import</button>
-      <div class="note">Záloha je kompletní: návyky, úkoly, tělo, finance, práce i vzhled. Obsahuje osobní údaje, ukládej ji jen na svoje místo.</div>
+      <div class="note">Záloha je kompletní: návyky, úkoly, tělo, finance, faktury, práce i vzhled. Obsahuje osobní údaje, ukládej ji jen na svoje místo.</div>
     </div>
     <div class="card">
       <h3>Startovní základ</h3>
@@ -760,6 +822,29 @@
   </div>
 </div>
 
+<div id="fakModal" role="dialog" aria-modal="true" aria-labelledby="fakTit"><div class="panel">
+  <h2 id="fakTit"></h2>
+  <div class="pole">
+    <label class="cela">Číslo faktury<input type="text" id="fakC"></label>
+    <label>Vystaveno<input type="date" id="fakVyst"></label>
+    <label>Splatnost<input type="date" id="fakSplat"></label>
+  </div>
+  <h3>Odběratel</h3>
+  <div class="pole">
+    <label class="cela">Název<input type="text" id="fakOd" list="fakFirmy" autocomplete="off"></label><datalist id="fakFirmy"></datalist>
+    <label class="cela">Adresa<textarea id="fakAdr"></textarea></label>
+    <label>IČO<input type="text" inputmode="numeric" id="fakIco"></label>
+    <label>DIČ<input type="text" id="fakDic"></label>
+  </div>
+  <h3>Množství, jednotka a cena za jednotku</h3>
+  <div id="fakRadky"></div>
+  <button class="btn" id="fakRadek">Přidat řádek</button>
+  <div class="pole"><label class="cela">Poznámka na faktuře<textarea id="fakPozn"></textarea></label></div>
+  <div id="fakSoucet"></div>
+  <p class="fch" id="fakChyba" role="alert"></p>
+  <div class="fab"><button class="btn" id="fakZavri">Zavřít bez uložení</button><button class="btn gold" id="fakUloz">Uložit fakturu</button></div>
+</div></div>
+
 <div id="toast"></div>
 
 <nav>
@@ -773,6 +858,10 @@
 
 <script src="./postava.js"></script>
 <script src="./telo.js"></script>
+<script src="./faktury.js"></script>
+<script src="./faktura-pdf.js"></script>
+<script src="./zamestnani.js"></script>
+<script src="./ucetnictvi.js"></script>
 <script src="./finance.js"></script>
 <script src="./ukoly.js"></script>
 <script src="./prehled.js"></script>
@@ -970,6 +1059,8 @@ function srovnejStav(){
   state.workHistory = wh;
   /* v57: tělo a finance */
   state.telo = teloOver(state.telo); state.finance = finOver(state.finance);
+  /* v60: faktury */
+  state.faktury = fakOver(state.faktury); state.odberatele = (Array.isArray(state.odberatele)?state.odberatele:[]).map(odbOver).filter(function(o){ return o.nazev; }); state.dodavatel = dodOver(state.dodavatel); state.zamestnani = zamOver(state.zamestnani);
   /* v59: úkoly, vzhled, den poslední zálohy */
   state.ukoly = ukolyOver(state.ukoly); state.vzhled = vzhledOver(state.vzhled); state.zaloha = DEN.test(state.zaloha)?state.zaloha:null;
   /* v5: splněné questy per oblast — {areaId: [level,...]} */
@@ -1694,6 +1785,7 @@ document.getElementById("addWork").addEventListener("click", function(){
 
 /* ---- Zadané projekty (modal) ---- */
 var projModal = document.getElementById("projModal");
+function zavriProj(){ projModal.classList.remove("open"); renderWheel(); renderWorkList(); if(stranka==="finance") renderFinance(); }
 function renderProj(){
   document.getElementById("projRows").innerHTML = state.projects.map(function(p,i){
     var t = projTotals(p.id);
@@ -1722,10 +1814,10 @@ document.getElementById("openProj").addEventListener("click", function(){
   renderProj(); projModal.classList.add("open");
 });
 document.getElementById("projClose").addEventListener("click", function(){
-  projModal.classList.remove("open"); renderWheel(); renderWorkList();
+  zavriProj();
 });
 projModal.addEventListener("click", function(ev){
-  if(ev.target===projModal){ projModal.classList.remove("open"); renderWheel(); renderWorkList(); }
+  if(ev.target===projModal){ zavriProj(); }
 });
 document.getElementById("projAdd").addEventListener("click", function(){
   state.projects.push({id:"p"+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36), name:"Nový projekt", firma:"",
@@ -2545,6 +2637,7 @@ baseXpEl.addEventListener("change", function(){
 });
 
 function renderSettings(){
+  renderDod(); renderZam();
   renderVzhled(); document.getElementById("zalN").textContent = zalohaText();
   baseXpEl.value = state.baseXp||0;
   var html = "";
@@ -2637,7 +2730,7 @@ document.getElementById("expJson").addEventListener("click", function(){
     JSON.stringify({verze:"tracker-1.0", exportováno:todayISO(),
       habits:state.habits, records:state.records, baseXp:state.baseXp, projects:state.projects,
       workHistory:state.workHistory, questsDone:state.questsDone, schemaV7:state.schemaV7,
-      telo:state.telo, finance:state.finance, ukoly:state.ukoly, vzhled:state.vzhled}, null, 2),
+      telo:state.telo, finance:state.finance, faktury:state.faktury, odberatele:state.odberatele, dodavatel:state.dodavatel, zamestnani:state.zamestnani, ukoly:state.ukoly, vzhled:state.vzhled}, null, 2),
     "application/json");
   state.zaloha = todayISO(); save(); renderSettings();
   toast("Záloha stažena");
@@ -2955,7 +3048,7 @@ function importuj(text){
   try{ data = JSON.parse(text); }catch(e){ toast("Soubor není platná záloha"); return false; }
   if(!obj(data)) data = {};
   var navyky = Array.isArray(data.habits);
-  if(!navyky && !obj(data.workHistory) && !Array.isArray(data.projects) && !obj(data.telo) && !Array.isArray(data.finance) && !Array.isArray(data.ukoly)){ toast("V souboru nejsou data z této appky"); return false; }
+  if(!navyky && !obj(data.workHistory) && !Array.isArray(data.projects) && !obj(data.telo) && !Array.isArray(data.finance) && !Array.isArray(data.faktury) && !Array.isArray(data.ukoly)){ toast("V souboru nejsou data z této appky"); return false; }
   if(!confirm(navyky ? "Záloha nahradí návyky a záznamy v tomto zařízení. Tělo, finance a úkoly doplní. Pokračovat?" : "Doplní se data ze souboru, návyky a záznamy zůstanou. Pokračovat?")) return false;
   function slouc(stare, nove){ var ids = {}; nove.forEach(function(x){ ids[x.id]=1; }); return stare.filter(function(x){ return !ids[x.id]; }).concat(nove); }
   if(navyky){
@@ -2965,6 +3058,10 @@ function importuj(text){
   if(Array.isArray(data.projects)) state.projects = data.projects;
   if(obj(data.telo)){ var T = teloOver(data.telo); for(var d in T) state.telo[d] = Object.assign(state.telo[d]||{}, T[d]); }
   if(Array.isArray(data.finance)) state.finance = slouc(state.finance, finOver(data.finance));
+  if(Array.isArray(data.faktury)) state.faktury = slouc(state.faktury, fakOver(data.faktury));
+  if(Array.isArray(data.odberatele)){ var on = data.odberatele.map(odbOver); state.odberatele = state.odberatele.filter(function(o){ return !on.some(function(x){ return x.nazev===o.nazev; }); }).concat(on); }
+  if(obj(data.dodavatel) && data.dodavatel.nazev) state.dodavatel = data.dodavatel;
+  if(obj(data.zamestnani)) state.zamestnani = data.zamestnani;
   if(Array.isArray(data.ukoly)) state.ukoly = slouc(state.ukoly, ukolyOver(data.ukoly));
   if(obj(data.workHistory)) Object.assign(state.workHistory, data.workHistory);
   if(obj(data.vzhled)) state.vzhled = data.vzhled;
@@ -3162,7 +3259,7 @@ document.querySelectorAll("nav button").forEach(function(b){ b.addEventListener(
 
 load();
 Vzhled.pouzij(state.vzhled.rezim); Vzhled.priZmene(vykresli);
-initTelo(); initFinance(); initUkoly(); initPrehled(); initNastaveni(); initMainHabits();
+initTelo(); initFinance(); initFaktury(); initUcto(); initZam(); initUkoly(); initPrehled(); initNastaveni(); initMainHabits();
 otevri(/^#(zapis|telo|finance|oblasti|nastaveni)$/.test(location.hash)?location.hash.slice(1):"prehled");
 loadQuests(vykresli);
 

@@ -1,0 +1,27 @@
+/* FINANCE – hodiny, faktury, měsíční výdaje, účetnictví */
+.card>summary{cursor:pointer;font:600 17px var(--fn);color:var(--text);min-height:32px;display:flex;align-items:center;justify-content:space-between;list-style:none}
+.card>summary::-webkit-details-marker{display:none} .card>summary::after{content:"+";color:var(--gold);font:500 24px/1 var(--f)} .card[open]>summary::after{content:"–"}
+.card[open]>summary{margin-bottom:10px}
+.pole textarea{width:100%;min-height:64px;background:var(--pole);border:1px solid var(--line);border-radius:9px;color:var(--text);font-family:var(--f);padding:9px 11px;resize:vertical}
+.pole .btn{align-self:end;margin:0;text-align:center}
+.dvoje{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px} .dvoje label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;justify-content:flex-end;gap:4px;min-width:0}
+.dvoje input{width:100%;min-height:42px;background:var(--pole);border:1px solid var(--line);border-radius:9px;color:var(--text);font-family:var(--f);padding:9px 11px;font-variant-numeric:tabular-nums} .dvoje small:empty{display:none}
+.kf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)} .kf .btn{grid-column:1/-1;margin:0;text-align:center}
+.kf small,.fah small,.far small{display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere} .kf b,.far b,.fah>b{font-variant-numeric:tabular-nums} .kf>b,.far>b,.fah>b{white-space:nowrap}
+#fakSum{font-size:14px;color:var(--muted);margin:14px 0 4px}
+.fa{border-bottom:1px solid var(--line)} .fah{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:54px;padding:8px 0;background:none;border:0;color:var(--text);font:15px var(--f);text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.fah>b{font-weight:600} .fa.uhr small{color:var(--zel)} .fa.po .fah small{color:var(--cerv)} .fa.storno .fah>b{text-decoration:line-through;color:var(--muted)}
+.fad{padding:2px 0 14px} .far{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:7px 0;font-size:14.5px} .far b{font-weight:600} .far.sum{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:4px 0} .far.sum b{color:var(--gold);font-size:19px}
+.fab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px} .fab .btn{margin:0;text-align:center}
+#ucTelo table,#fakPor table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0;font-variant-numeric:tabular-nums} #ucTelo th,#fakPor th{font-weight:500;color:var(--muted);text-align:right;padding:6px 0;border-bottom:1px solid var(--line)} #ucTelo td,#fakPor td{text-align:right;padding:6px 0;border-bottom:1px solid var(--line)} #ucTelo th:first-child,#fakPor th:first-child,#ucTelo td:first-child,#fakPor td:first-child{text-align:left}
+.fch{color:var(--cerv);font-size:14px;line-height:1.5;margin:8px 0} .fch:empty{display:none}
+#fakModal{position:fixed;top:0;right:0;bottom:0;left:0;z-index:45;display:none;overflow-y:auto;padding:calc(16px + var(--safe-t)) 12px calc(16px + var(--safe-b));background:var(--zastin)} #fakModal.open{display:block}
+#fakModal .panel{max-width:620px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px} #fakModal h2{font:700 20px var(--fn);color:var(--text);margin-bottom:12px} #fakModal h3{font:600 15px var(--fn);margin:14px 0 8px}
+.frk{display:grid;grid-template-columns:minmax(0,1fr) 72px minmax(0,1.2fr) 40px;gap:6px;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line)} .frk input{min-width:0;min-height:42px;background:var(--pole);border:1px solid var(--line);border-radius:9px;color:var(--text);font-family:var(--f);padding:9px 10px} .frk [data-r=t]{grid-column:1/4} .frk button{background:none;border:0;color:var(--muted);font-size:21px;cursor:pointer}
+#fakSoucet{font:700 20px var(--fn);color:var(--gold);margin:6px 0 12px}
+#zamKarta,#dodKarta{scroll-margin-top:70px}
+#fakPor h3{font:600 16px var(--fn);margin:20px 0 4px} #fakPor .pruh{height:14px;border-radius:9px;background:var(--line);overflow:hidden;margin:8px 0} #fakPor .pruh i{display:block;height:100%;background:var(--gold)} #fakPor .zb{color:var(--cerv)}
+.plt{display:grid;grid-template-columns:minmax(0,1fr) auto 36px;gap:8px;align-items:center;font-size:14.5px;border-top:1px solid var(--line)} .plt button{height:40px;background:none;border:0;color:var(--muted);font-size:19px;cursor:pointer} .plt b{font-weight:600}
+.prep{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px} .prep input{width:22px;height:22px;accent-color:var(--gold)}
+#zamTelo h3{font:600 15px var(--fn);margin:6px 0 8px}
+.bon{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 40px;gap:6px;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line)} .bon input,.bon select{min-width:0;width:100%;min-height:42px;background:var(--pole);border:1px solid var(--line);border-radius:9px;color:var(--text);font-family:var(--f);padding:9px 10px} .bon [data-b=n]{grid-column:1/3} .bon button{background:none;border:0;color:var(--muted);font-size:21px;cursor:pointer} .bon select{grid-column:2/4}
