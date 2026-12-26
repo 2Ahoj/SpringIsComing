@@ -299,9 +299,16 @@
     box-shadow:0 0 9px var(--dc),0 0 0 2px rgba(255,255,255,.6)}
   /* M3 — živá, klidně dýchající čakra (jas dle dat) */
   .chakra-glow{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;
-    padding:0;border:none;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;z-index:3}
+    padding:0;border:none;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;z-index:3;
+    mix-blend-mode:color}
+  /* záře za postavou; na těle samotném je jen barva prolnutá s kůží, takže svítí jakoby zevnitř */
+  .chakra-zad{position:absolute;transform:translate(-50%,-50%);width:0;height:0;pointer-events:none;z-index:1}
+  .chakra-figure{isolation:isolate}
+  .chakra-glow.hlava .cg-bloom,.chakra-glow.hlava .cg-halo{display:none}   /* v hlavě svítí jen zezadu, neurony zůstanou zlaté */
+  .chakra-bod{position:absolute;transform:translate(-50%,-50%);width:0;height:0;pointer-events:none;z-index:3;mix-blend-mode:multiply;opacity:.42}
+  .chakra-bod.on{opacity:.72}
   .cg-bloom,.cg-halo,.cg-core{position:absolute;left:50%;top:50%;border-radius:50%;pointer-events:none;
-    transform:translate(-50%,-50%);mix-blend-mode:screen}
+    transform:translate(-50%,-50%)}
   /* velká měkká vyzařující aura */
   .cg-bloom{width:calc(42px + var(--g)*46px);height:calc(42px + var(--g)*46px);
     background:radial-gradient(circle, var(--dc) 0%, transparent 70%);
@@ -312,15 +319,15 @@
     background:radial-gradient(circle, var(--dc) 0%, var(--dc) 14%, transparent 68%);
     opacity:calc(.58 + var(--g)*.34);
     animation:cgBreathe 5s ease-in-out infinite}
-  /* jádro: plná barva čakry bez bílé; poloviční kruh, rozšíření stínu drží původní dosah záře */
-  .cg-core{width:calc(4px + var(--g)*2.5px);height:calc(4px + var(--g)*2.5px);mix-blend-mode:normal;
+  /* jádro: malý bod v barvě čakry, bez bílé, vpitý do kůže */
+  .cg-core{width:calc(4px + var(--g)*2.5px);height:calc(4px + var(--g)*2.5px);
     background:var(--dc);
-    box-shadow:0 0 calc(7px + var(--g)*11px) calc(2px + var(--g)*1.25px) var(--dc)}
+    box-shadow:0 0 6px 1px var(--dc);filter:blur(.8px)}
   /* jádro STATICKÉ; obě záře dýchají SYNCHRONNĚ (jeden čas), jen nepatrně */
   @keyframes cgBreathe{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.05)}}
   .chakra-glow.on .cg-halo{opacity:1}
   .chakra-glow.on .cg-bloom{opacity:calc(.44 + var(--g)*.28)}
-  .chakra-glow.on .cg-core{box-shadow:0 0 14px 2px var(--dc),0 0 0 2px var(--dc)}
+  .chakra-bod.on .cg-core{box-shadow:0 0 9px 3px var(--dc)}
   .chakra-cap{text-align:center;font-size:11px;color:var(--muted);margin-top:10px;line-height:1.5}
   /* citát dne — kurzívou mezi levelem a postavou */
   .citat-dne{text-align:center;font-style:italic;color:var(--text);font-size:14.5px;line-height:1.55;
@@ -2413,9 +2420,12 @@ function renderChakraBody(){
     var yp = CHAKRA_Y[c.area];
     var on = (openChakraArea===c.area);
     var g = chakraGlow(c.area);
-    return '<button class="chakra-glow'+(on?" on":"")+'" data-a="'+c.area+'" title="'+esc((AREAS.filter(function(a){return a.id===c.area;})[0]||{}).name||"")+'" '+
-      'style="left:50%;top:'+yp+'%;--dc:'+c.color+';--g:'+g.toFixed(3)+'">'+
-      '<span class="cg-bloom"></span><span class="cg-halo"></span><span class="cg-core"></span></button>';
+    var misto = 'style="left:50%;top:'+yp+'%;--dc:'+c.color+';--g:'+g.toFixed(3)+'"';
+    return '<span class="chakra-zad" '+misto+'><span class="cg-bloom"></span><span class="cg-halo"></span></span>'+
+      '<span class="chakra-bod'+(on?" on":"")+'" '+misto+'><span class="cg-core"></span></span>'+
+      '<button class="chakra-glow'+(yp<34?" hlava":"")+(on?" on":"")+'" data-a="'+c.area+'" title="'+esc((AREAS.filter(function(a){return a.id===c.area;})[0]||{}).name||"")+'" '+
+      misto+'>'+
+      '<span class="cg-bloom"></span><span class="cg-halo"></span></button>';
   }).join("");
 
   var photo =
