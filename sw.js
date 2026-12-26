@@ -1,5 +1,5 @@
 /* Mapa sebe — service worker */
-var CACHE = "zjh-pwa-v57";
+var CACHE = "zjh-pwa-v58";
 var SHELL = ["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./quests.json","./postava.js","./postava.webp","./telo.js","./finance.js"];
 
 self.addEventListener("install", function(e){

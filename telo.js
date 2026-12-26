@@ -106,6 +106,21 @@ function teloOver(t){
 function teloRada(telo, id){
   return Object.keys(telo).filter(function(d){ return telo[d][id]; }).sort().map(function(d){ return {d:d, v:telo[d][id].v, z:telo[d][id].z}; });
 }
+/* tělesný tuk pro postavu: medián měření za 7 dní končících posledním měřením – jedno výkyvové vážení postavu nepřepne.
+   Bez měření null (nic se neodhaduje). */
+function teloTuk(telo){
+  var r = teloRada(telo,"tuk"); if(!r.length) return null;
+  var d = r[r.length-1].d, den = function(x){ return Date.UTC(+x.slice(0,4),+x.slice(5,7)-1,+x.slice(8))/864e5; };
+  var v = r.filter(function(x){ return den(d)-den(x.d)<7; }).map(function(x){ return x.v; }).sort(function(a,b){ return a-b; }), n = v.length;
+  return {v:n%2 ? v[(n-1)/2] : (v[n/2-1]+v[n/2])/2, d:d, n:n};
+}
+/* věta pod postavou */
+function teloPostavaPopis(tuk, uroven){
+  if(!tuk) return "Neurony i tělo: level "+uroven+" · tělo se přepne na skutečnost po prvním měření tuku";
+  var f = Postava.figuraTuk(tuk.v), c = function(x){ return x.toFixed(1).replace(".",","); }, h = Postava.TUK_HRANICE;
+  return "Neurony: level "+uroven+" · Tělo: tuk "+c(tuk.v)+" % (měřeno "+teloDatumCz(tuk.d)+"), postava "+(f+1)+" z 5"+
+    (f<4 ? ", další pod "+h[f]+" %" : "");
+}
 
 /* ===== stránka ===== */
 var teloVyber = "vaha", teloDen = null;
@@ -179,4 +194,4 @@ function initTelo(){
   });
   document.getElementById("teloVlozit").addEventListener("click",function(){ var a = document.getElementById("teloText"); if(!a.value.trim()){ toast("Nejdřív vlož data"); return; } teloNacti(a.value); a.value = ""; });
 }
-if(typeof module!=="undefined") module.exports = {teloCti:teloCti, teloUloz:teloUloz, teloDatum:teloDatum, teloRada:teloRada};
+if(typeof module!=="undefined") module.exports = {teloCti:teloCti, teloUloz:teloUloz, teloDatum:teloDatum, teloRada:teloRada, teloTuk:teloTuk};

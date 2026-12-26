@@ -17,10 +17,14 @@ var Postava = (function(){
   /* výchozí vzhled úrovně – JEDINÉ místo, kde se ladí */
   function vychozi(uroven){
     var L = meze(+uroven||1,1,10), t = (L-1)/9;
-    return { body:Math.round(4000+6000*t), neurony:Math.round(240+360*t), polomer:Math.round(62+12*t), tvar:0.5, stred:34, spoje:2,
-             rychlost:+(0.6+0.5*t).toFixed(2), jas:+(0.8+0.2*t).toFixed(2), impulsy:Math.round(5+35*t), jadro:+(0.3+0.3*t).toFixed(2), paleta:"zlata" };
+    return { body:Math.round(4000+5000*t), neurony:Math.round(240+320*t), polomer:Math.round(74+8*t), tvar:0.5, stred:34, spoje:2,
+             rychlost:+(0.6+0.5*t).toFixed(2), jas:+(0.8+0.2*t).toFixed(2), impulsy:Math.round(5+35*t), jadro:+(0.3+0.05*t).toFixed(2), paleta:"zlata" };
   }
   function figura(uroven){ return meze(Math.floor(((+uroven||1)-1)/2),0,4); }
+  /* postava těla podle tělesného tuku (muž): hranice 25 / 18 / 14 % = ACE (nadváha tuku / průměr / fit / sportovec);
+     10 % dělí pásmo sportovce na dvě kreslené postavy – to je volba kresby, ne norma */
+  var TUK_HRANICE = [25,18,14,10];
+  function figuraTuk(tuk){ var f = 0; while(f<4 && tuk<TUK_HRANICE[f]) f++; return f; }
 
   /* pevné pořadí náhodných čísel: neuron č. i je vždy stejný, vyšší úroveň jen přidává další */
   function nahoda(seed){
@@ -39,9 +43,9 @@ var Postava = (function(){
      Seřazené podle barvy a síly, aby se při kreslení barva měnila jen párkrát. Pole po 7: x y z fáze síla barva stupeň */
   var STUPNE = 7;
   function prach(kolik){
-    var r = nahoda(4242), v = [];
+    var r = nahoda(4242), v = [], stred = meze(0.72-0.3*(kolik-4000)/5000,0.38,0.72);   /* víc bodů = víc do okraje, ne do bílé skvrny */
     for(var i=0;i<kolik;i++){
-      var z = 2*r()-1, u = 6.2832*r(), s = Math.sqrt(1-z*z), d = Math.pow(r(),0.72)*(0.92+0.22*r()), sila = Math.pow(r(),3.2);
+      var z = 2*r()-1, u = 6.2832*r(), s = Math.sqrt(1-z*z), d = Math.pow(r(),stred)*(0.92+0.22*r()), sila = Math.pow(r(),3.2);
       v.push([d*s*Math.cos(u), d*z, d*s*Math.sin(u), 6.2832*r(), sila, Math.floor(r()*7), Math.min(STUPNE-1,Math.floor(sila*STUPNE))]);
     }
     v.sort(function(a,b){ return a[5]-b[5]||a[6]-b[6]; });
@@ -65,7 +69,7 @@ var Postava = (function(){
       "%;width:"+((BUNKA_W+2*OKRAJ)/BUNKA_W*100)+"%;height:"+((BUNKA_H+2*OKRAJ)/BUNKA_H*100)+"%;z-index:2";
     el.appendChild(platno);
 
-    var uroven = volby.uroven||1, svetle = !!volby.svetle, uprava = volby.vzhled||{};
+    var uroven = volby.uroven||1, svetle = !!volby.svetle, uprava = volby.vzhled||{}, telo = volby.telo, fig = -1, figPred = -1, figOd = 0;
     var mq = matchMedia("(prefers-reduced-motion: reduce)"), klid = mq.matches;
     var V, N = [], H = [], D = [], klic = "", vynech = 1, pomale = 0, I = [], zare = [], obr = new Image(), cas = 0, minule = 0, raf = 0, videt = true, zivy = true;
 
@@ -108,6 +112,9 @@ var Postava = (function(){
     }
     function sestav(){
       V = Object.assign(vychozi(uroven), uprava);
+      /* tělo: zadaná postava 0–4 (z tělesného tuku), jinak podle úrovně; změna se prolne */
+      var nf = typeof telo==="number" ? meze(Math.round(telo),0,4) : figura(uroven);
+      if(nf!==fig){ figPred = klid?-1:fig; figOd = cas; fig = nf; }
       var prvni = !N.length;                                   /* poprvé hotová hlava, růst jen při přidání */
       while(N.length<V.neurony){ var n = neuron(N.length); n.zrod = prvni?cas-2:cas; N.push(n); }
       N.length = V.neurony;
@@ -124,12 +131,18 @@ var Postava = (function(){
 
     function kresli(){
       if(!platno.width || !V) return;
-      var m = platno.width/(BUNKA_W+2*OKRAJ), f = figura(uroven), krk = KRK[f], R = V.polomer, B = barvy();
+      var m = platno.width/(BUNKA_W+2*OKRAJ), f = fig, krk = KRK[f], R = V.polomer, B = barvy();
       var cx = krk[0], cy0 = krk[1]-R*0.86, cy = cy0+V.stred, uhel = cas*0.16, ca = Math.cos(uhel), sa = Math.sin(uhel);
       g.setTransform(m,0,0,m,OKRAJ*m,OKRAJ*m);
       g.clearRect(-OKRAJ,-OKRAJ,BUNKA_W+2*OKRAJ,BUNKA_H+2*OKRAJ);
       g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
-      if(obr.complete && obr.naturalWidth) g.drawImage(obr,f*BUNKA_W,0,BUNKA_W,BUNKA_H,0,0,BUNKA_W,BUNKA_H);
+      if(obr.complete && obr.naturalWidth){
+        var pr = figPred<0 ? 1 : meze((cas-figOd)/0.7,0,1);
+        if(pr<1) g.drawImage(obr,figPred*BUNKA_W,0,BUNKA_W,BUNKA_H,0,0,BUNKA_W,BUNKA_H); else figPred = -1;
+        g.globalAlpha = pr; g.drawImage(obr,f*BUNKA_W,0,BUNKA_W,BUNKA_H,0,0,BUNKA_W,BUNKA_H); g.globalAlpha = 1;
+      }
+      /* ve tmě se světla sčítají: čím víc bodů a větví, tím slaběji svítí každý z nich */
+      var tlB = svetle?1:Math.min(1,Math.sqrt(4000/Math.max(1,V.body))), tlN = svetle?1:Math.min(1,Math.pow(240/V.neurony,0.6));
       if(!svetle) g.globalCompositeOperation = "lighter";
 
       /* měkké světlo uvnitř hlavy, které překryje i konec krku */
@@ -152,7 +165,7 @@ var Postava = (function(){
       var kl = -1;
       for(var i=0;i<D.length;i+=vynech){
         var b = D[i], kk = b[5]*STUPNE+b[6];
-        if(kk!==kl){ kl = kk; g.fillStyle = "rgb("+B[b[5]%B.length].join(",")+")"; g.globalAlpha = Math.min(1,V.jas*((svetle?0.2:0.13)+0.95*b[6]/(STUPNE-1))); }
+        if(kk!==kl){ kl = kk; g.fillStyle = "rgb("+B[b[5]%B.length].join(",")+")"; g.globalAlpha = Math.min(1,tlB*V.jas*((svetle?0.2:0.13)+0.95*b[6]/(STUPNE-1))); }
         var q = tvar(b[0],b[1],b[2],cas,V.tvar), k = 0.035*Math.sin(cas*0.8+b[3]), bx = (b[0]+k)*q, by = (b[1]-k)*q, bz = b[2]*q;
         var Z = bz*ca-bx*sa, p = 1/(1-0.22*Z), v = (0.42+0.95*b[4])*p*(1+0.25*Math.sin(cas*2+b[3]*5));
         var px = cx+(bx*ca+bz*sa)*R*dech*p, py = niz(b[0],b[1],b[2])+by*R*dech*p;
@@ -180,7 +193,7 @@ var Postava = (function(){
         h.k = [a.x,a.y,mx,my,b.x,b.y];
         if(h.vetev){ var ex = b.x-mx, ey = b.y-my, e = Math.sqrt(ex*ex+ey*ey)||1; smer[h.b] = [ex/e,ey/e]; }
         var sila = meze(1.7-L/(R*(h.vetev?0.45:0.24)),h.vetev?0.16:0,1); if(!sila) return;
-        g.globalAlpha = meze(V.jas*(svetle?0.95:0.75)*(h.vetev?1:0.5)*sila*(a.h+b.h)/2,0,1);
+        g.globalAlpha = meze(tlN*V.jas*(svetle?0.95:0.75)*(h.a<0?tlN:1)*(h.vetev?1:0.5)*sila*(a.h+b.h)/2,0,1);
         g.fillStyle = "rgb("+B[N[h.b].b%B.length].join(",")+")";
         var nx = -dy/L, ny = dx/L, w1 = h.w*0.62, w2 = h.w*0.3;
         g.beginPath(); g.moveTo(a.x+nx*w1,a.y+ny*w1); g.quadraticCurveTo(mx+nx*w2,my+ny*w2,b.x+nx*w2,b.y+ny*w2);
@@ -188,7 +201,7 @@ var Postava = (function(){
       });
       P.forEach(function(p,i){
         var n = N[i], bl = 0.8+0.2*Math.sin(cas*1.7*n.v+n.f), r = n.r*p.s*3.4;
-        g.globalAlpha = meze(V.jas*p.h*bl,0,1); g.drawImage(zare[n.b%zare.length],p.x-r,p.y-r,2*r,2*r);
+        g.globalAlpha = meze(tlN*V.jas*p.h*bl,0,1); g.drawImage(zare[n.b%zare.length],p.x-r,p.y-r,2*r,2*r);
       });
       /* impulsy běžící po spojích */
       I.forEach(function(q){
@@ -220,9 +233,9 @@ var Postava = (function(){
     obr.onload = kresli; obr.src = volby.obrazek||"./postava.webp";
     cas = klid?4:0; sestav(); ro.observe(platno); io.observe(platno); rozmer(); spust();
     return { nastav:function(z){
-               if(z.uroven!==undefined) uroven = z.uroven; if(z.svetle!==undefined) svetle = z.svetle; if(z.vzhled!==undefined) uprava = z.vzhled;
+               if(z.uroven!==undefined) uroven = z.uroven; if(z.svetle!==undefined) svetle = z.svetle; if(z.vzhled!==undefined) uprava = z.vzhled; if(z.telo!==undefined) telo = z.telo;
                sestav(); return V; },
              vzhled:function(){ return Object.assign({},V); }, zrus:zrus };
   }
-  return { pripoj:pripoj, vychozi:vychozi, figura:figura };
+  return { pripoj:pripoj, vychozi:vychozi, figura:figura, figuraTuk:figuraTuk, TUK_HRANICE:TUK_HRANICE };
 })();
