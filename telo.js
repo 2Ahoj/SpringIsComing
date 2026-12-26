@@ -13,7 +13,7 @@ var TELO_POLE = [
   {id:"kroky",  n:"Kroky",         j:"",    des:0, min:0,  max:150000,zdroj:"garmin", jm:["kroky","steps","totalsteps","stepcount"]},
   {id:"stres",  n:"Stres",         j:"",    des:0, min:0,  max:100,   zdroj:"garmin", jm:["stres","stress","averagestresslevel"]}
 ];
-var TELO_ZDROJE = {garmin:"Garmin Cirqa", eta:"Váha ETA", rucne:"ručně", soubor:"soubor"};
+var TELO_ZDROJE = {garmin:"Garmin Cirqa", eta:"Váha ETA", google:"Google Zdraví", rucne:"ručně", soubor:"soubor"};
 
 function teloKlic(s){ return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[([].*$/,"").replace(/[^a-z]/g,""); }
 function teloPole(nazev){ var k = teloKlic(nazev); return TELO_POLE.filter(function(p){ return p.jm.indexOf(k)>=0; })[0]||null; }

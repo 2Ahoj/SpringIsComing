@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#fbfaf6">
 <!-- jen vlastní soubory: žádný cizí skript ani odeslání dat jinam -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client; connect-src 'self' https://www.googleapis.com https://health.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script src="./vzhled.js"></script>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -338,6 +338,7 @@
 </header>
 
 <main>
+  <button class="btn" id="goLista" hidden>Uložit změny na můj Google</button>
   <!-- ============ ZÁPIS ============ -->
   <section class="view" id="view-zapis">
     <div id="zapisMode">
@@ -418,6 +419,7 @@
     <div class="card">
       <h3>Garmin Cirqa a váha ETA</h3>
       <div id="teloZdroje"></div>
+      <div id="goZdravi" hidden><button class="btn gold" id="goNacti">Načíst z Google Zdraví</button><div class="note" id="goZdraviV" role="status">Váha, tuk, klidový tep, tep, spánek a kroky za posledních 30 dní.</div></div>
       <div class="pole" style="margin-top:12px"><label class="cela">Odkud data jsou
         <select id="teloZdroj"><option value="">poznat podle údaje</option><option value="garmin">Garmin Cirqa</option><option value="eta">Váha ETA</option></select></label></div>
       <input type="file" id="teloSoubor" accept=".csv,.json,.txt,text/csv,application/json" aria-label="Nahrát soubor CSV nebo JSON">
@@ -529,6 +531,13 @@
       <h3>Vzhled</h3>
       <div class="rez" id="rezim" role="group" aria-label="Režim"></div>
       <div id="vzRadek"><div id="vzNahled"><div></div></div><div id="palety" role="group" aria-label="Barva neuronů"></div></div>
+    </div>
+    <div class="card" id="goKarta" hidden>
+      <h3>Můj Google</h3>
+      <div class="note" id="goText" role="status" style="margin:0 0 10px"></div>
+      <button class="btn gold" id="goPripoj"></button>
+      <button class="btn" id="goOdpoj">Odpojit v tomto zařízení</button>
+      <div class="note">Záznamy se ukládají do skryté složky na tvém vlastním Disku Google. Appka nevidí tvoje ostatní soubory a nikdo jiný nevidí tvoje záznamy.</div>
     </div>
     <div class="card">
       <h3>Návod a sdílení</h3>
@@ -653,6 +662,7 @@
 <script src="./mesic.js"></script>
 <script src="./prehled.js"></script>
 <script src="./sdileni.js"></script>
+<script src="./google.js"></script>
 <script src="./nastaveni.js"></script>
 <script>
 "use strict";
@@ -956,6 +966,7 @@ function save(){
 function ulozHned(){
   clearTimeout(saveTimer); saveTimer=null;
   try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){ toast("Neuloženo – v zařízení není místo. Stáhni si zálohu v Nastavení."); }
+  if(!goBezi) goZmena();
 }
 /* zavření nebo přepnutí appky hned po zápisu: čekající změna se uloží ještě před odchodem */
 window.addEventListener("pagehide",function(){ if(saveTimer) ulozHned(); });
@@ -2345,7 +2356,7 @@ document.querySelectorAll("nav button").forEach(function(b){ b.addEventListener(
 
 load();
 Vzhled.pouzij(state.vzhled.rezim); Vzhled.priZmene(vykresli);
-initTelo(); initFinance(); initFaktury(); initFirmy(); initElixiry(); initOblasti(); initMesic(); initUcto(); initZam(); initUkoly(); initPrehled(); initNastaveni(); initMainHabits();
+initTelo(); initFinance(); initFaktury(); initFirmy(); initElixiry(); initOblasti(); initMesic(); initUcto(); initZam(); initUkoly(); initPrehled(); initNastaveni(); initMainHabits(); initGoogle();
 otevri(/^#(zapis|telo|finance|oblasti|nastaveni)$/.test(location.hash)?location.hash.slice(1):"prehled");
 loadQuests(vykresli);
 

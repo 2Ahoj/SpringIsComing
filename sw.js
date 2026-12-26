@@ -1,7 +1,7 @@
 /* Mapa sebe — service worker */
 var CACHE = "zjh-pwa-v62";
 var SHELL = ["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./quests.json","./postava.js","./postava.webp","./telo.js","./finance.js","./finance.css","./faktury.js","./firmy.js","./elixiry.js","./elixiry.css","./oblasti.js","./oblasti.css","./mesic.js","./mesic.css","./veda.js","./faktura-pdf.js","./ucetnictvi.js","./zamestnani.js",
-  "./vzhled.css","./vzhled.js","./prehled.css","./prehled.js","./ukoly.js","./nastaveni.js","./sdileni.js","./navod.html",
+  "./vzhled.css","./vzhled.js","./prehled.css","./prehled.js","./ukoly.js","./nastaveni.js","./google.js","./sdileni.js","./navod.html",
   "./pisma/figtree.woff2","./pisma/figtree-ext.woff2","./pisma/syne.woff2","./pisma/syne-ext.woff2"];
 
 self.addEventListener("install", function(e){
@@ -20,6 +20,7 @@ self.addEventListener("activate", function(e){
 self.addEventListener("fetch", function(e){
   if(e.request.method!=="GET") return;
   var url = new URL(e.request.url);
+  if(/(^|\.)googleapis\.com$|^accounts\.google\.com$/.test(url.hostname) && url.hostname!=="fonts.googleapis.com") return;   /* osobní data a přihlášení jdou vždy přímo, do mezipaměti nesmí */
   var isNav = e.request.mode==="navigate";
   var isHTML = isNav || (url.origin===self.location.origin && /\.(js|css|webmanifest)$/.test(url.pathname)) || url.pathname.endsWith(".html") || url.pathname.endsWith("/");
   var isData = url.pathname.indexOf("quests.json")>=0;
