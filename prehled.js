@@ -39,6 +39,11 @@ function initPrehled(){
     var h = state.habits.filter(function(x){ return x.id===document.getElementById("sp").dataset.h; })[0]; if(!h) return;
     openChakraArea = h.area; setVal(todayISO(),h.id,1); renderOverview(); jiskra(h.area);
   });
+  /* klepnutí vedle postavy zruší výběr oblasti; karty, tlačítka a detail ho nechají být */
+  document.addEventListener("click",function(e){
+    if(!openChakraArea || stranka!=="prehled" || !e.target.isConnected || e.target.closest("button,a,input,label,select,textarea,summary,.card,#det,#elx,nav")) return;
+    openChakraArea = null; openChakraState = null; chakraVic = false; renderOverview();
+  });
   document.getElementById("vic").addEventListener("click",function(){ chakraVic = !chakraVic; renderOverview(); });
   document.getElementById("nav2").addEventListener("change",function(e){
     var h = state.habits.filter(function(x){ return x.id===e.target.dataset.h; })[0]; if(!h) return;

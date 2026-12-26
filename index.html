@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="./prehled.css">
 <link rel="stylesheet" href="./elixiry.css">
 <link rel="stylesheet" href="./oblasti.css">
+<link rel="stylesheet" href="./mesic.css">
 <link rel="stylesheet" href="./finance.css">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
@@ -52,40 +53,6 @@
   #zapisMode button{flex:1;background:none;border:none;border-radius:8px;padding:8px 0;cursor:pointer;
     font-family:var(--f);font-size:12.5px;color:var(--muted)}
   #zapisMode button.on{background:var(--panel);color:var(--gold);box-shadow:0 1px 3px rgba(0,0,0,.06)}
-  #gridNav{display:flex;align-items:center;gap:10px;margin-bottom:8px}
-  #gridNav button{background:var(--panel);border:1px solid var(--line);color:var(--text);
-    border-radius:9px;width:40px;height:40px;font-size:16px;cursor:pointer}
-  #gToday{width:auto!important;padding:0 12px;font-family:var(--f);font-size:12.5px!important}
-  #gLbl{flex:1;text-align:center;font-weight:800;font-size:15px}
-  .g-hint{font-size:13px;color:var(--muted);font-style:italic;margin-bottom:10px;line-height:1.4}
-  #gridWrap{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;
-    background:var(--panel);max-height:calc(100vh - 260px)}
-  #monthGrid{border-collapse:separate;border-spacing:0;font-family:var(--f);font-size:13px}
-  #monthGrid th,#monthGrid td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);
-    min-width:30px;width:30px;height:30px;text-align:center;padding:0}
-  #monthGrid .nm{position:sticky;left:0;z-index:2;background:var(--panel);text-align:left;padding:0 8px;
-    min-width:112px;max-width:112px;width:112px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-    font-family:var(--f);font-size:13px;font-weight:700}
-  #monthGrid thead th{position:sticky;top:0;z-index:3;background:var(--bg-soft);font-weight:500;cursor:pointer;line-height:1.1}
-  #monthGrid thead th .wd{display:block;font-size:11px;color:var(--muted)}
-  #monthGrid thead th.nm{z-index:4;cursor:default}
-  #monthGrid tr.ar td{background:var(--bg-soft);height:24px;font-size:12px;color:var(--muted)}
-  #monthGrid tr.ar td.nm{font-family:var(--f);font-weight:500;font-size:12px;background:var(--bg-soft)}
-  #monthGrid tr.ar .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:0}
-  #monthGrid td.c{cursor:pointer;color:var(--na-zlate);font-weight:700;user-select:none;-webkit-user-select:none}
-  #monthGrid td.c.on{background:var(--gold)}
-  #monthGrid td.c.wk{color:var(--gold)}
-  #monthGrid td.c.wk.on{color:var(--na-zlate)}
-  #monthGrid .we{background:var(--bg-soft)}
-  #monthGrid .mon{border-left:2px solid var(--line)}
-  #monthGrid .td-today{box-shadow:inset 0 0 0 2px var(--edge)}
-  #monthGrid .fut{opacity:.45}
-  #monthGrid td.w{cursor:pointer;color:var(--text);font-size:12.5px}
-  #monthGrid td.w.on{background:var(--vyber);color:var(--gold);font-weight:700}
-  #monthGrid tr.sum td{font-size:12px;color:var(--muted);background:var(--bg-soft)}
-  #monthGrid tr.sum td.nm{font-family:var(--f);font-weight:500}
-  #monthGrid .nm small{font-weight:400;color:var(--muted);font-size:12px;margin-left:4px}
-
   #dayBar{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:16px}
   #dayBar div{height:100%;background:linear-gradient(90deg,var(--edge),var(--gold));width:0%;
     border-radius:99px;transition:width .3s}
@@ -374,20 +341,20 @@
   <!-- ============ ZÁPIS ============ -->
   <section class="view" id="view-zapis">
     <div id="zapisMode">
-      <button data-m="den" class="on">Den</button>
-      <button data-m="mesic">Měsíc · tabulka</button>
+      <button data-m="mesic" class="on" aria-pressed="true">Měsíc</button>
+      <button data-m="den" aria-pressed="false">Den</button>
     </div>
-    <div id="monthMode" style="display:none">
+    <div id="monthMode">
       <div id="gridNav">
         <button id="gPrev" aria-label="Předchozí měsíc">‹</button>
         <div id="gLbl"></div>
-        <button id="gToday">TENTO</button>
+        <button id="gToday">Dnes</button>
         <button id="gNext" aria-label="Další měsíc">›</button>
       </div>
-      <div class="g-hint">Klepnutím na buňku zapíšeš / zrušíš. Úrovně (Strava) se přepínají 1→2→3→nic. U práce zadáš hodiny. Klepnutím na číslo dne otevřeš daný den.</div>
+            <div id="gLista"><span id="gStav" role="status">Klepni, nebo táhni přes políčka. Od splněného políčka tažení maže.</span><button id="gZpet" disabled>Vrátit</button></div>
       <div id="gridWrap"><table id="monthGrid"></table></div>
     </div>
-    <div id="dayMode">
+    <div id="dayMode" hidden>
     <div id="dateNav">
       <button id="prevDay" aria-label="Předchozí den">‹</button>
       <div id="dateLabel"><div class="d"></div><div class="p"></div></div>
@@ -422,12 +389,12 @@
     <div id="app">
       <div id="pan">
         <div id="sc"><div id="fig"></div></div>
-        <div id="elxH"><b>Elixíry</b><span id="elxN"></span></div><div id="elx" role="group" aria-label="Elixíry"></div>
-        <div id="det"><div id="dt" role="status"></div><div id="dtl"><button id="sp" hidden></button><button id="vic" hidden></button></div><div id="chakraDetail"></div><div id="elxR"></div></div>
+        <div id="elxH"><b>Elixíry</b><span id="elxN"></span></div><p id="elxP"></p><div id="elx" role="group" aria-label="Elixíry"></div><div id="elxR"></div>
+        <div id="det"><div id="dt" role="status"></div><div id="dtl"><button id="sp" hidden></button><button id="vic" hidden></button></div><div id="chakraDetail"></div></div>
       </div>
       <div id="prav">
         <div class="k" id="zal" style="display:none"><span class="dr" id="zalT"></span><button class="odk" data-jdi="nastaveni">Zálohovat</button></div>
-        <div class="k"><div class="kh"><h3 id="nNadpis">Návyky</h3><span id="nPocet"></span></div><div id="nav2"></div><button class="odk" data-jdi="zapis">Všechny návyky a poznámka dne</button></div>
+        <div class="k"><div class="kh"><h3 id="nNadpis">Návyky</h3><span id="nPocet"></span></div><div id="nav2"></div><button class="odk" data-jdi="zapis">Zapsat všechny návyky</button></div>
         <div class="k"><div class="kh"><h3>Úkoly</h3><span id="ukPocet"></span></div>
           <form id="ukForm"><input id="ukText" maxlength="300" placeholder="Nový úkol" aria-label="Nový úkol" autocomplete="off"><input type="date" id="ukDatum" aria-label="Termín, nepovinný"><button id="ukPridat">Přidat</button></form>
           <div id="ukSeznam"></div></div>
@@ -545,7 +512,7 @@
       <div class="obs">
         <div class="obk" id="obHlava"></div>
         <div class="obk" id="questCards"></div>
-        <div class="obk" id="obNavyky"><h3>Návyky a jejich elixíry</h3><div id="elixirBar"></div></div>
+        <div class="obk" id="obNavyky"><h3>Návyky</h3><div id="elixirBar"></div></div>
       </div>
       <div class="obs">
         <div class="obk" id="obVyvoj"></div>
@@ -683,6 +650,7 @@
 <script src="./veda.js"></script>
 <script src="./elixiry.js"></script>
 <script src="./oblasti.js"></script>
+<script src="./mesic.js"></script>
 <script src="./prehled.js"></script>
 <script src="./sdileni.js"></script>
 <script src="./nastaveni.js"></script>
@@ -1583,168 +1551,14 @@ document.getElementById("todayBtn").addEventListener("click", function(){
    ZÁPIS · MĚSÍČNÍ TABULKA — dopisování zpětně jako v Excelu
    (stejná data jako denní zápis: state.records[ISO][habitId], ._work)
    ===================================================================== */
-var zapisMode = "den";
-var gridY = +todayISO().slice(0,4), gridM = +todayISO().slice(5,7); /* M = 1..12 */
-var MONTHS_NOM = ["Leden","Únor","Březen","Duben","Květen","Červen","Červenec","Srpen","Září","Říjen","Listopad","Prosinec"];
-var WD_SHORT = ["Ne","Po","Út","St","Čt","Pá","So"];
-
+var zapisMode = "mesic";
 function setZapisMode(m){
   zapisMode = m;
-  document.querySelectorAll("#zapisMode button").forEach(function(b){
-    b.classList.toggle("on", b.getAttribute("data-m")===m);
-  });
-  document.getElementById("dayMode").style.display = (m==="den") ? "" : "none";
-  document.getElementById("monthMode").style.display = (m==="mesic") ? "" : "none";
-  if(m==="mesic"){ gridY = +selDate.slice(0,4); gridM = +selDate.slice(5,7); renderGrid(); }
-  else renderEntry();
+  document.querySelectorAll("#zapisMode button").forEach(function(b){ var on = b.dataset.m===m; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on); });
+  document.getElementById("dayMode").hidden = m!=="den"; document.getElementById("monthMode").hidden = m!=="mesic"; sirka();
+  if(m==="mesic"){ gridY = +selDate.slice(0,4); gridM = +selDate.slice(5,7); renderGrid(); gridNaDnes(); } else renderEntry();
 }
-document.getElementById("zapisMode").addEventListener("click", function(ev){
-  var b = ev.target.closest("button"); if(b) setZapisMode(b.getAttribute("data-m"));
-});
-
-function gridDays(){
-  var n = new Date(gridY, gridM, 0).getDate(), out = [];
-  for(var d=1; d<=n; d++) out.push(gridY+"-"+p2(gridM)+"-"+p2(d));
-  return out;
-}
-function workHoursFor(date, pid){
-  return workEntries(date).reduce(function(s,e){ return s + (e.pid===pid ? (+e.h||0) : 0); }, 0);
-}
-function fmtH(h){ return String(Math.round(h*100)/100).replace(".",","); }
-
-function renderGrid(){
-  var days = gridDays(), today = todayISO();
-  document.getElementById("gLbl").textContent = MONTHS_NOM[gridM-1]+" "+gridY;
-  function cls(iso){
-    var wd = fromISO(iso).getDay(), c = [];
-    if(wd===0 || wd===6) c.push("we");
-    if(wd===1) c.push("mon");
-    if(iso===today) c.push("td-today");
-    if(iso>today) c.push("fut");
-    return c.join(" ");
-  }
-  var h = '<thead><tr><th class="nm">'+MONTHS_NOM[gridM-1]+'</th>';
-  days.forEach(function(iso){
-    h += '<th class="'+cls(iso)+'" data-day="'+iso+'">'+(+iso.slice(8))+
-      '<span class="wd">'+WD_SHORT[fromISO(iso).getDay()]+'</span></th>';
-  });
-  h += '</tr></thead><tbody>';
-
-  AREAS.forEach(function(a){
-    var hs = state.habits.filter(function(x){ return x.area===a.id; });
-    if(!hs.length) return;
-    h += '<tr class="ar"><td class="nm"><span class="dot" style="background:'+a.color+'"></span>'+esc(a.name)+'</td>'+
-      days.map(function(iso){ return '<td class="'+cls(iso)+'"></td>'; }).join("")+'</tr>';
-    hs.forEach(function(x){
-      h += '<tr><td class="nm" title="'+esc(x.name)+'">'+esc(x.name)+'</td>';
-      days.forEach(function(iso){
-        var v = val(iso, x.id);
-        var txt = (x.scoring==="levels") ? (v>=1 ? v : "") : (v>=1 ? "✓" : "");
-        h += '<td class="c '+cls(iso)+(v>=1?" on":"")+(x.scoring==="levels"?" lv":"")+'" data-d="'+iso+'" data-h="'+esc(x.id)+'">'+txt+'</td>';
-      });
-      h += '</tr>';
-    });
-  });
-
-  /* souhrnný řádek — % splnění dne (stejný výpočet jako lišta v denním zápisu) */
-  h += '<tr class="sum"><td class="nm">Splněno %</td>'+days.map(function(iso){
-    var p = Math.round(dayPct(iso));
-    return '<td class="'+cls(iso)+'">'+(p>0?p:"")+'</td>';
-  }).join("")+'</tr>';
-
-  /* PRÁCE — aktivní projekty + všechny, které mají v měsíci zapsané hodiny */
-  var used = {};
-  days.forEach(function(iso){ workEntries(iso).forEach(function(e){ used[e.pid]=1; }); });
-  var projs = state.projects.filter(function(p){ return !p.done || used[p.id] || gridExtraProj[p.id]; });
-  /* hodiny k projektu, který mezitím zmizel ze seznamu */
-  Object.keys(used).forEach(function(pid){ if(!projById(pid)) projs.push({id:pid, name:"(smazaný projekt)", firma:""}); });
-  var showDone = state.projects.filter(function(p){ return p.done && !used[p.id] && !gridExtraProj[p.id]; });
-
-  h += '<tr class="ar"><td class="nm"><span class="dot" style="background:var(--gold)"></span>Práce · hodiny</td>'+
-    days.map(function(iso){ return '<td class="'+cls(iso)+'"></td>'; }).join("")+'</tr>';
-  if(!projs.length){
-    h += '<tr><td class="nm" style="color:var(--muted);font-weight:400">Žádné projekty</td>'+
-      days.map(function(iso){ return '<td class="'+cls(iso)+'"></td>'; }).join("")+'</tr>';
-  }
-  projs.forEach(function(p){
-    var tot = 0;
-    var cells = days.map(function(iso){
-      var wh = workHoursFor(iso, p.id); tot += wh;
-      return '<td class="w '+cls(iso)+(wh>0?" on":"")+'" data-d="'+iso+'" data-p="'+esc(p.id)+'">'+(wh>0?fmtH(wh):"")+'</td>';
-    }).join("");
-    h += '<tr><td class="nm" title="'+esc(p.name+(p.firma?" · "+p.firma:""))+'">'+esc(p.name)+
-      (tot>0?'<small>'+fmtH(tot)+' h</small>':'')+'</td>'+cells+'</tr>';
-  });
-  if(showDone.length){
-    h += '<tr><td class="nm" id="gAddDone" style="color:var(--gold);font-weight:500;cursor:pointer">+ dokončený projekt…</td>'+
-      days.map(function(iso){ return '<td class="'+cls(iso)+'"></td>'; }).join("")+'</tr>';
-  }
-  h += '<tr class="sum"><td class="nm">Σ hodin</td>'+days.map(function(iso){
-    var s = workEntries(iso).reduce(function(a,e){ return a+(+e.h||0); },0);
-    return '<td class="'+cls(iso)+'">'+(s>0?fmtH(s):"")+'</td>';
-  }).join("")+'</tr>';
-
-  h += '</tbody>';
-  document.getElementById("monthGrid").innerHTML = h;
-}
-
-var gridExtraProj = {}; /* dokončené projekty dočasně zobrazené v tabulce */
-
-function setWorkHours(date, pid, hours){
-  var list = workEntries(date).filter(function(e){ return e.pid!==pid; });
-  if(hours>0) list.push({pid:pid, h:hours});
-  if(!state.records[date]) state.records[date]={};
-  if(list.length) state.records[date]._work = list;
-  else delete state.records[date]._work;
-  if(!Object.keys(state.records[date]).length) delete state.records[date];
-  save();
-}
-
-document.getElementById("monthGrid").addEventListener("click", function(ev){
-  var th = ev.target.closest("th[data-day]");
-  if(th){ selDate = th.getAttribute("data-day"); setZapisMode("den"); return; }
-  if(ev.target.closest("#gAddDone")){
-    var done = state.projects.filter(function(p){ return p.done && !gridExtraProj[p.id]; });
-    var msg = "Číslo dokončeného projektu, který chceš zobrazit:\n"+done.map(function(p,i){
-      return (i+1)+") "+p.name+(p.firma?" · "+p.firma:""); }).join("\n");
-    var k = parseInt(prompt(msg, "1"),10);
-    if(k>=1 && k<=done.length){ gridExtraProj[done[k-1].id]=1; renderGrid(); }
-    return;
-  }
-  var td = ev.target.closest("td[data-d]"); if(!td) return;
-  var d = td.getAttribute("data-d");
-  if(td.hasAttribute("data-h")){
-    var hid = td.getAttribute("data-h");
-    var habit = state.habits.filter(function(x){ return x.id===hid; })[0];
-    if(habit && habit.scoring==="levels"){
-      var v = val(d, hid);
-      setVal(d, hid, v>=3 ? 0 : v+1);
-    }else toggle(d, hid);
-    renderGrid();
-    return;
-  }
-  if(td.hasAttribute("data-p")){
-    var pid = td.getAttribute("data-p"), p = projById(pid);
-    var cur = workHoursFor(d, pid);
-    var dd = fromISO(d);
-    var inp = prompt((p?p.name:"Projekt")+" · "+dd.getDate()+". "+MONTHS[dd.getMonth()]+"\nHodiny (0 nebo prázdné = smazat):",
-      cur>0 ? fmtH(cur) : "");
-    if(inp===null) return;
-    var hrs = parseFloat(String(inp).replace(",","."));
-    if(isNaN(hrs) || hrs<0) hrs = 0;
-    setWorkHours(d, pid, hrs);
-    renderGrid();
-  }
-});
-document.getElementById("gPrev").addEventListener("click", function(){
-  gridM--; if(gridM<1){ gridM=12; gridY--; } renderGrid();
-});
-document.getElementById("gNext").addEventListener("click", function(){
-  gridM++; if(gridM>12){ gridM=1; gridY++; } renderGrid();
-});
-document.getElementById("gToday").addEventListener("click", function(){
-  gridY = +todayISO().slice(0,4); gridM = +todayISO().slice(5,7); renderGrid();
-});
+document.getElementById("zapisMode").addEventListener("click", function(ev){ var b = ev.target.closest("button"); if(b) setZapisMode(b.dataset.m); });
 
 /* =====================================================================
    RENDER — PŘEHLED
@@ -2518,19 +2332,20 @@ function vykresli(){
   if(stranka==="nastaveni") renderSettings();
   if(stranka==="zapis"){ if(zapisMode==="mesic") renderGrid(); else renderEntry(); }
 }
+function sirka(){ document.querySelector("main").classList.toggle("siroky",stranka==="prehled"||stranka==="oblasti"||(stranka==="zapis"&&zapisMode==="mesic")); }
 function otevri(v){
   if(!document.getElementById("view-"+v)) return;
   stranka = v;
   document.querySelectorAll("nav button").forEach(function(b){ var on = b.getAttribute("data-v")===v; b.classList.toggle("on",on); if(on) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
   document.querySelectorAll(".view").forEach(function(x){ x.classList.toggle("on",x.id==="view-"+v); });
-  document.querySelector("main").classList.toggle("siroky",v==="prehled"||v==="oblasti"); document.getElementById("obl").hidden = v!=="prehled"&&v!=="oblasti";
-  vykresli(); window.scrollTo(0,0);
+  sirka(); document.getElementById("obl").hidden = v!=="prehled"&&v!=="oblasti";
+  vykresli(); window.scrollTo(0,0); if(v==="zapis" && zapisMode==="mesic") gridNaDnes();
 }
 document.querySelectorAll("nav button").forEach(function(b){ b.addEventListener("click",function(){ otevri(b.getAttribute("data-v")); }); });
 
 load();
 Vzhled.pouzij(state.vzhled.rezim); Vzhled.priZmene(vykresli);
-initTelo(); initFinance(); initFaktury(); initFirmy(); initElixiry(); initOblasti(); initUcto(); initZam(); initUkoly(); initPrehled(); initNastaveni(); initMainHabits();
+initTelo(); initFinance(); initFaktury(); initFirmy(); initElixiry(); initOblasti(); initMesic(); initUcto(); initZam(); initUkoly(); initPrehled(); initNastaveni(); initMainHabits();
 otevri(/^#(zapis|telo|finance|oblasti|nastaveni)$/.test(location.hash)?location.hash.slice(1):"prehled");
 loadQuests(vykresli);
 

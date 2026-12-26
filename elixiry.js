@@ -73,16 +73,26 @@ function elxOznam(){
 }
 
 /* ---- kresba ---- */
-/* lahvička: každá oblast má svůj tvar; hladina = cesta k dalšímu stupni, tři rysky pod ní = dosažené stupně, zátka plná = aktivní, jen obrys = spí */
-var ELX_TVAR = {
-  zaklad:"M12.5 8V15C7 16.5 5.5 20 5.5 25V37Q5.5 41 9.5 41H22.5Q26.5 41 26.5 37V25C26.5 20 25 16.5 19.5 15V8", radost:"M12.5 8V17A12.2 12.2 0 1 0 19.5 17V8", osobnost:"M12.5 8V17L4.5 36.5Q3 41 7.5 41H24.5Q29 41 27.5 36.5L19.5 17V8",
-  laska:"M12.5 8V15C4.5 15 2 21.5 4.3 27.5C6.5 33 12 38 16 41C20 38 25.5 33 27.7 27.5C30 21.5 27.5 15 19.5 15V8", autentic:"M12.5 8V14C9.5 17 8.5 21 8.5 26C8.5 35 10.5 41 16 41S23.5 35 23.5 26C23.5 21 22.5 17 19.5 14V8",
-  mentalita:"M12.5 8V15.500L5 21V34L16 41L27 34V21L19.5 15.500V8", duchovni:"M12.5 8V14.500C11 19 3.5 23 3.5 30.500C3.5 37 9 41 16 41S28.5 37 28.5 30.500C28.5 23 21 19 19.5 14.500V8"};
-function elxLahev(oblastId, e){
-  var c = "lx"+(++elxPoradi), y = (41-(e?Math.max(e.napln,e.stupen?.16:0):0)*24).toFixed(1), s = e?e.stupen:0, t = ELX_TVAR[oblastId]||ELX_TVAR.zaklad;
-  return '<svg class="lah'+(e&&e.aktivni?" akt":e&&s?" spi":"")+'" viewBox="0 2 32 45" aria-hidden="true"><clipPath id="'+c+'"><path d="'+t+'Z"/></clipPath><path class="sklo" d="'+t+'Z"/>'+
-    (e&&(e.napln||s)?'<g clip-path="url(#'+c+')"><path class="tek" d="M0 '+y+'H32V42H0Z"/><path class="hla" d="M0 '+y+'H32"/></g>':"")+
-    '<path class="obr" d="'+t+'M10.8 7.6H21.2"/>'+(s?'<rect class="zat" x="13" y="3.2" width="6" height="4.2" rx="1"/>':"")+'<path class="lesk" d="M11.3 25V34"/>'+[8,13.5,19].map(function(v,i){ return '<path class="rys'+(i<s?" ma":"")+'" d="M'+v+' 45.200h5"/>'; }).join("")+'</svg>';
+/* na co elixír působí; určuje tvar a barvu lahvičky, s oblastí návyku nesouvisí. „řád“ = výhoda pro tělo zatím doložená není */
+var ELX_UCINEK = {
+  srdce:{n:"srdce", c:"#b8405e", t:"M12.5 8V15C4.5 15 2 21.5 4.3 27.5C6.5 33 12 38 16 41C20 38 25.5 33 27.7 27.5C30 21.5 27.5 15 19.5 15V8"},
+  svaly:{n:"svaly", c:"#b5673c", t:"M12.5 8V15.5L5 21V34L16 41L27 34V21L19.5 15.5V8"},
+  zotaveni:{n:"zotavení", c:"#5f6bb0", t:"M12.5 8V14.5C11 19 3.5 23 3.5 30.5C3.5 37 9 41 16 41S28.5 37 28.5 30.5C28.5 23 21 19 19.5 14.5V8"},
+  vaha:{n:"váha", c:"#8c9440", t:"M12.5 8V15C7 16.5 5.5 20 5.5 25V37Q5.5 41 9.5 41H22.5Q26.5 41 26.5 37V25C26.5 20 25 16.5 19.5 15V8"},
+  klid:{n:"klid", c:"#3c9a94", t:"M12.5 8V17A12.2 12.2 0 1 0 19.5 17V8"},
+  mysl:{n:"mysl", c:"#c79a3a", t:"M12.5 8V17L4.5 36.5Q3 41 7.5 41H24.5Q29 41 27.5 36.5L19.5 17V8"},
+  vztahy:{n:"vztahy", c:"#c07a9c", t:"M12.5 8V14C9.5 17 8.5 21 8.5 26C8.5 35 10.5 41 16 41S23.5 35 23.5 26C23.5 21 22.5 17 19.5 14V8"},
+  rad:{n:"řád", c:"#8f8371", t:"M12.5 8V13H9.5V38.5Q9.5 41 12 41H20Q22.5 41 22.5 38.5V13H19.5V8"}};
+var ELX_PUSOBI = {behkolo:"srdce", noalkohol:"srdce", priroda:"srdce", fitko:"svaly", yoga:"svaly", spanek:"zotaveni", "h-otuzovani":"zotaveni", strava:"vaha", "h-pust":"vaha",
+  meditace:"klid", "h-modlitba":"klid", "h-tvoreni":"klid", "h-hrani":"klid", "h-prozitek":"klid", denik:"klid", offline:"klid", vzdelavani:"mysl", palac:"mysl", cteni:"mysl",
+  rodina:"vztahy", "h-zena":"vztahy", "h-pratele":"vztahy", "h-sdileni":"vztahy", dailyplan:"rad", "h-finance":"rad", dohody:"rad", porn:"rad", ejakulace:"rad"};
+function elxUcinek(h){ return ELX_UCINEK[ELX_PUSOBI[elxKlic(h.id)]||"rad"]; }
+/* lahvička elixíru: hladina = cesta k dalšímu stupni, tři rysky pod ní = dosažené stupně, zátka plná = aktivní, jen obrys = spí */
+function elxLahev(e){
+  var c = "lx"+(++elxPoradi), y = (41-Math.max(e.napln,e.stupen?.16:0)*24).toFixed(1), s = e.stupen, u = elxUcinek(e.h), t = u.t;
+  return '<svg class="lah'+(e.aktivni?" akt":s?" spi":"")+'" style="--e:'+u.c+'" viewBox="0 2 32 45" aria-hidden="true"><clipPath id="'+c+'"><path d="'+t+'Z"/></clipPath><path class="sklo" d="'+t+'Z"/>'+
+    (e.napln||s?'<g clip-path="url(#'+c+')"><path class="tek" d="M0 '+y+'H32V42H0Z"/><path class="hla" d="M0 '+y+'H32"/></g>':"")+
+    '<path class="obr" d="'+t+'M10.8 7.6H21.2"/>'+(s?'<rect class="zat" x="13" y="3.2" width="6" height="4.2" rx="1"/>':"")+'<path class="lesk" d="M11.3 25V34"/>'+[8,13.5,19].map(function(v,i){ return '<path class="rys'+(i<s?" ma":"")+'" d="M'+v+' 45.2h5"/>'; }).join("")+'</svg>';
 }
 function elxDny(n){ return n===1?"1 splněný den":n<5?n+" splněné dny":n+" splněných dní"; }
 function elxStav(e){
@@ -103,25 +113,30 @@ function elxZdroj(z){ return '<a href="'+esc(z.u)+'" target="_blank" rel="noopen
 function elxDetail(e){
   var h = e.h, v = elxVeda(h.id), o = VEDA.oblasti[h.area];
   return '<div class="ld"><p>'+esc(elxVeta(e))+'</p><p class="dr">'+esc(elxCisla(h))+'</p>'+(e.dalsi?'<div class="lp"><i style="width:'+Math.round(e.napln*100)+'%"></i></div>':"")+
-    (habitMotiv(h)?'<p class="cit">„'+esc(habitMotiv(h))+'“</p>':"")+(v ? '<p>'+esc(v.dopad)+'</p><h4>Vědec <small>'+esc(o.vedec.obor)+", "+ELX_DUKAZ[v.dukaz]+'</small></h4><p>'+esc(v.veda)+'</p><p class="zd">'+[v.zdroj].concat(v.dalsi||[]).map(elxZdroj).join("<br>")+'</p><h4>Odborník z praxe <small>'+esc(o.odbornik.obor)+'</small></h4><p>'+esc(v.praxe)+'</p>'+(v.pozor?'<p class="po"><b>Pozor:</b> '+esc(v.pozor)+'</p>':"")
+    (habitMotiv(h)?'<p class="cit">„'+esc(habitMotiv(h))+'“</p>':"")+(v ? '<p><b>'+(elxUcinek(h)===ELX_UCINEK.rad?"Co ti přináší":"Výhoda, "+elxUcinek(h).n)+':</b> '+esc(v.dopad)+'</p><h4>Vědec <small>'+esc(o.vedec.obor)+", "+ELX_DUKAZ[v.dukaz]+'</small></h4><p>'+esc(v.veda)+'</p><p class="zd">'+[v.zdroj].concat(v.dalsi||[]).map(elxZdroj).join("<br>")+'</p><h4>Odborník z praxe <small>'+esc(o.odbornik.obor)+'</small></h4><p>'+esc(v.praxe)+'</p>'+(v.pozor?'<p class="po"><b>Pozor:</b> '+esc(v.pozor)+'</p>':"")
        : '<p>Vlastní návyk zatím nemá rozbor od vědce. Elixír se plní stejně jako ostatní.</p>')+
     (isDone(todayISO(),h.id)?'<p class="dr">Dnešek je zapsaný.</p>':'<button class="spl" data-davka="'+esc(h.id)+'">Dnes splněno</button>')+(v?'<p class="dr">'+ELX_AI+'</p>':"")+'</div>';
 }
 /* posledních 7 dní, dnešek vpravo */
 function elxTyden(h){ var n = 0, t = ""; for(var k=6;k>=0;k--){ var m = isDone(shiftDate(todayISO(),-k),h.id); if(m) n++; t += '<i'+(m?' class="ma"':"")+'></i>'; } return '<span class="tyd" role="img" aria-label="Za 7 dní splněno '+n+'×">'+t+'</span>'; }
 function elxCisla(h){ var n = 0, s = habitStreak(h); for(var k=0;k<30;k++) if(isDone(shiftDate(todayISO(),-k),h.id)) n++; return "Za 30 dní splněno "+n+"×. "+(s?"Série "+obSerie(h,s)+", ":"Série teď neběží, ")+"rekord "+obSerie(h,Math.max(s,longestStreak(h)))+"."; }
+/* Oblasti: řádek je návyk oblasti, lahvička vpravo je elixír, který za něj zraje */
 function elxRadky(id){
   return elxOblast(id).map(function(e){ var o = elxOtevreny===e.h.id;
-    return '<div class="lr" style="--c:'+oblast(id).color+'"><button data-elx="'+esc(e.h.id)+'" aria-expanded="'+o+'">'+elxLahev(id,e)+'<span><b>'+esc(elxJmeno(e.h))+'</b><small>'+esc(e.h.name)+': '+esc(elxStav(e))+'</small>'+elxTyden(e.h)+'</span></button>'+(o?elxDetail(e):"")+'</div>'; }).join("");
+    return '<div class="lr"><button data-elx="'+esc(e.h.id)+'" aria-expanded="'+o+'"><span><b>'+esc(e.h.name)+'</b>'+elxTyden(e.h)+'<small>'+esc(elxJmeno(e.h))+': '+esc(elxStav(e))+'</small></span>'+elxLahev(e)+'</button>'+(o?elxDetail(e):"")+'</div>'; }).join("");
 }
-/* Přehled: pod každou čakrou nejsilnější elixír oblasti, po výběru oblasti všechny */
+var ELX_POLICE = 8, elxVse = false;
+/* Přehled: police s elixíry, napřed aktivní, pak ty nejblíž dozrání. S vybranou čakrou nesouvisí. */
 function renderElixiry(){
   elxOznam();
-  var vse = state.habits.map(elixir), n = vse.filter(function(e){ return e.aktivni; }).length, sel = openChakraArea;
-  document.getElementById("elxN").textContent = vse.length ? n+" z "+vse.length+" aktivních" : "";
-  document.getElementById("elx").innerHTML = AREAS.map(function(a){ var E = elxOblast(a.id), k = E.filter(function(e){ return e.aktivni; }).length;
-    return '<button data-lahev="'+a.id+'" style="--c:'+a.color+'"'+(E.length?"":" disabled")+' class="'+(sel===a.id?"on":"")+'" aria-pressed="'+(sel===a.id)+'" aria-label="Elixíry '+esc(a.name)+", aktivní "+k+" z "+E.length+'">'+elxLahev(a.id,E[0])+'<span>'+(E.length?k+"/"+E.length:"–")+'</span></button>'; }).join("");
-  document.getElementById("elxR").innerHTML = sel ? elxRadky(sel) : "";
+  var vse = state.habits.map(elixir).sort(function(a,b){ return (b.aktivni-a.aktivni) || b.stupen-a.stupen || b.napln-a.napln; }), akt = vse.filter(function(e){ return e.aktivni; }), o = vse.filter(function(e){ return e.h.id===elxOtevreny; })[0], na = [];
+  akt.forEach(function(e){ var u = elxUcinek(e.h); if(u!==ELX_UCINEK.rad && na.indexOf(u.n)<0) na.push(u.n); });
+  document.getElementById("elxN").textContent = vse.length ? akt.length+" z "+vse.length+" aktivních" : "";
+  document.getElementById("elxP").textContent = !vse.length ? "Za plnění návyků tu budou zrát elixíry." : na.length ? "Aktivní elixíry máš pro: "+na.join(", ")+"." : "Elixír získáš pravidelným plněním návyku. První dozraje za 21 dní v rytmu.";
+  document.getElementById("elx").innerHTML = (elxVse?vse:vse.slice(0,ELX_POLICE)).map(function(e){ var on = e===o;
+    return '<button data-lahev="'+esc(e.h.id)+'" class="'+(on?"on":"")+(e.aktivni?"":" ne")+'" aria-expanded="'+on+'" aria-label="'+esc(elxJmeno(e.h)+", "+elxUcinek(e.h).n+", za návyk "+e.h.name+", "+elxStav(e))+'">'+elxLahev(e)+'<b>'+esc(elxJmeno(e.h))+'</b><span>'+elxUcinek(e.h).n+'</span></button>'; }).join("")+
+    (vse.length>ELX_POLICE?'<button class="odk" data-elxvse>'+(elxVse?"Zobrazit méně":"Zobrazit všechny: "+vse.length)+'</button>':"");
+  document.getElementById("elxR").innerHTML = o ? '<div class="eh"><h3>'+esc(elxJmeno(o.h))+'</h3><p>Za návyk '+esc(o.h.name)+': '+esc(elxStav(o))+'</p></div>'+elxDetail(o) : "";
 }
 function renderElixiryOblasti(){
   var o = VEDA.oblasti[selArea];
@@ -130,13 +145,13 @@ function renderElixiryOblasti(){
 }
 function initElixiry(){
   document.querySelector("main").addEventListener("click",function(e){
-    var l = e.target.closest("[data-lahev]"), r = e.target.closest("[data-elx]"), d = e.target.closest("[data-davka]"), id; if(!l && !r && !d) return;
-    if(l){ var a = l.dataset.lahev, stejna = openChakraArea===a; openChakraArea = stejna?null:a; elxOtevreny = stejna?null:elxOblast(a)[0].h.id; }
-    else if(r) elxOtevreny = elxOtevreny===r.dataset.elx?null:r.dataset.elx;
-    else { id = d.dataset.davka; setVal(todayISO(),id,1); elxOtevreny = id; }
+    var l = e.target.closest("[data-lahev]"), r = e.target.closest("[data-elx]"), d = e.target.closest("[data-davka]"), v = e.target.closest("[data-elxvse]"), id; if(!l && !r && !d && !v) return;
+    if(v){ elxVse = !elxVse; renderElixiry(); document.querySelector("[data-elxvse]").focus({preventScroll:true}); return; }
+    if(d){ id = d.dataset.davka; setVal(todayISO(),id,1); } else id = l?l.dataset.lahev:r.dataset.elx;
+    elxOtevreny = !d && elxOtevreny===id ? null : id;
     vykresli();
     if(d && stranka==="prehled") jiskra(state.habits.filter(function(h){ return h.id===id; })[0].area);
-    var c = document.querySelector("#view-"+stranka+(l?' [data-lahev="'+l.dataset.lahev+'"]':' [data-elx="'+(r?r.dataset.elx:id)+'"]')); if(c) c.focus({preventScroll:true});
-    if(elxOtevreny){ var x = document.querySelector("#view-"+stranka+' [aria-expanded="true"][data-elx]'); if(x && x.getBoundingClientRect().bottom>innerHeight-150) x.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); }
+    var c = [].filter.call(document.querySelectorAll("#view-"+stranka+" [data-lahev],#view-"+stranka+" [data-elx]"),function(x){ return (x.dataset.lahev||x.dataset.elx)===id; })[0]; if(c) c.focus({preventScroll:true});
+    var x = document.querySelector("#view-"+stranka+" .ld"); if(elxOtevreny && !d && x && x.getBoundingClientRect().top>innerHeight-220) x.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
   });
 }
