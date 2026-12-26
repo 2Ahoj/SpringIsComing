@@ -20,9 +20,11 @@ e(den,'1'.repeat(20));c.state.records[posun(DNES,1)]={x:1};c._elxClearCache();a.
 /* stará pravidla do dne zavedení */
 c.state.elixOd=DNES;c.state.records={};for(let i=1;i<=10;i++)c.state.records[posun(DNES,-i)]={meditace:1,noalkohol:1};c._elxClearCache();
 const m=(o,d)=>Math.round(c.elxNasobic(o,d)({id:'meditace',type:'daily'})*1000)/1000;a.equal(m('laska',posun(DNES,-1)),1.05);a.equal(m('laska',posun(DNES,-5)),1);a.equal(m('laska',DNES),1);
-/* změna cíle nesmaže stupeň ani bonusy, dny před změnou se hodnotí tehdejším cílem */
-c.state.elixOd='2020-01-01';const zm={...tyd};x=e(zm,'1001000'.repeat(10)+'1001');const p0=x.zralost,b0=JSON.stringify(x.bonusy);a.equal(x.stupen,2);c.elxZmenaCile(zm);zm.weeklyTarget=3;c._elxClearCache();x=c.elixir(zm);a.equal(x.stupen,2);a.ok(!x.aktivni);a.equal(x.zralost,p0-1);
-for(const q in JSON.parse(b0))if(q<DNES)a.equal(x.bonusy[q],JSON.parse(b0)[q]);c.elxZmenaCile(zm);zm.type='daily';c._elxClearCache();a.equal(zm.drive.length,1);a.equal(c.elixir(zm).stupen,2);
+/* změna cíle ani typu nemění dnešek ani minulost, platí od zítřka; platí i přesně na hranici stupně */
+c.state.elixOd='2020-01-01';for(const [vz,z,na] of [['1'.repeat(120),den,tyd],['1'.repeat(120),tyd,den],['1'.repeat(21),den,{...tyd,weeklyTarget:7}],['1001000'.repeat(10)+'1001',tyd,{...tyd,weeklyTarget:4}],['1'.repeat(66),tyd,{...tyd,weeklyTarget:6}]]){
+ const zm={...z};x=e(zm,vz);const p=JSON.stringify([x.zralost,x.stupen,x.aktivni,x.bonusy]),cely={...x.bonusy};c.elxZmenaCile(zm);zm.type=na.type;zm.weeklyTarget=na.weeklyTarget;c.elxZmenaCile(zm);c._elxClearCache();x=c.elixir(zm);a.equal(JSON.stringify([x.zralost,x.stupen,x.aktivni,x.bonusy]),p);a.equal(zm.drive.length,1);a.match(c.elxVeta(x),/platí od zítřka/);
+ DNES=posun(DNES,1);c._elxClearCache();const y=c.elixir(zm);a.ok(y.stupen>=x.stupen);for(const q in cely)a.equal(y.bonusy[q],cely[q]);a.equal(y.cil,na.type==='daily'?5:na.weeklyTarget);DNES=posun(DNES,-1)}
+{const novy={...den};c.state.records={};c.elxZmenaCile(novy);a.equal(novy.drive,undefined)}
 /* bonus jen do cíle: v žádných 7 dnech jich není víc než cíl */
 x=e(tyd,'1'.repeat(140));a.equal(x.zralost,140);const bo=[...Array(140)].map((_,i)=>x.bonusy[posun(DNES,i-139)]?1:0);for(let i=30;i<=133;i++)a.equal(bo.slice(i,i+7).reduce((s,q)=>s+q),2);
 /* texty */

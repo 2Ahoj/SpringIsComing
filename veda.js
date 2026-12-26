@@ -147,8 +147,8 @@ var VEDA = {
   },
   "noalkohol": {
    "dopad": "Méně alkoholu znamená menší riziko. U silnějších pijáků klesá i tlak a váha.",
-   "veda": "Lidem, kteří pili hodně, klesl po měsíci bez alkoholu tlak asi o 6 % a váha o 1,5 %. Lidé si skupinu vybírali sami, takže jde o střední důkaz. Kdo pije málo, takovou změnu čekat nemusí. Přínos jednotlivého dne nikdo přesně nezměřil.",
-   "dukaz": "stredni",
+   "veda": "Lidem, kteří pili hodně, klesl po měsíci bez alkoholu tlak asi o 6 % a váha o 1,5 %. Je to jedna menší studie a lidé si skupinu vybírali sami. Kdo pije málo, takovou změnu čekat nemusí. Přínos jednotlivého dne nikdo přesně nezměřil.",
+   "dukaz": "slaby",
    "praxe": "Rozhodni se ráno, ne až večer u stolu. Měj doma nealko, které ti opravdu chutná, a připravenou větu: dnes nepiju. Přidávej dny za sebou.",
    "pozor": "Piješ denně a hodně? Nepřestávej naráz bez lékaře. Třes, pocení, zmatenost nebo křeče po vysazení jsou důvod volat 155.",
    "zdroj": {
@@ -313,7 +313,7 @@ var VEDA = {
   "dailyplan": {
    "dopad": "Kdo si plánuje čas, bývá spokojenější a o něco výkonnější.",
    "veda": "Metaanalýza 158 studií a více než 53 tisíc lidí: práce s časem středně souvisí s pracovním výkonem (r asi 0,26), s menším stresem a hlavně se spokojeností v životě. Většinou jde o souvislosti, ne o důkaz příčiny. Přímo denní plán zkoumalo málo studií.",
-   "dukaz": "stredni",
+   "dukaz": "slaby",
    "praxe": "Večer nebo hned ráno si dej pět minut. Napiš tři hlavní úkoly a ke každému čas, kdy začneš. Připiš, co tě může vyrušit a co s tím uděláš. Nech si v plánu volné místo.",
    "pozor": "Plán je pomůcka, ne zkouška. Když je den plný vyrušení, přínos klesá. Přeplněný seznam zkrať.",
    "zdroj": {
@@ -402,7 +402,7 @@ var VEDA = {
   "h-pratele": {
    "dopad": "Osobní setkávání s blízkými souvisí s nižším výskytem příznaků deprese.",
    "veda": "Sledování 11 065 lidí od 50 let: kdo se s blízkými viděl jednou až dvakrát týdně, měl po dvou letech příznaky deprese v 7,3 % případů. Při setkání nejvýš jednou za pár měsíců to bylo 11,5 %. Je to souvislost, ne důkaz příčiny.",
-   "dukaz": "stredni",
+   "dukaz": "slaby",
    "praxe": "Napiš dnes jednomu člověku a navrhni konkrétní den a místo. Nejlíp funguje stálý termín, třeba každý čtvrtek procházka nebo sport. Při loučení si hned domluvte příští setkání.",
    "pozor": "Nejde o počet lidí. Když tě setkání vyčerpávají, zkus jednoho člověka a kratší čas. Pití alkoholu k tomu nepatří povinně.",
    "zdroj": {

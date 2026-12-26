@@ -1,8 +1,9 @@
 /* ELIXÍRY – lahvičky pod postavou, řádky a rozbor */
 .lah{display:block;width:32px;height:48px;overflow:visible}.lah path{fill:none}.lah .sklo{fill:var(--c);opacity:.07}.lah .obr{stroke:var(--muted);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
 .lah .tek{fill:var(--c);opacity:.5}.lah .hla{stroke:var(--c);stroke-width:1.4}.lah.akt .tek{opacity:.88}.lah.spi .tek{opacity:.22}.lah.spi .hla{opacity:.5}.lah.akt .obr{stroke:var(--text)}
+.lah .zat{fill:none;stroke:var(--muted);stroke-width:1}.lah.akt .zat{fill:var(--c);stroke:var(--c)}
 .lah .lesk{stroke:#fff;stroke-width:1.3;stroke-linecap:round;opacity:.4}.lah .rys{stroke:var(--muted);stroke-width:1;opacity:.45}.lah .ma{stroke:var(--gold);stroke-width:2;opacity:1}
-.spl{border:0;border-radius:22px;min-height:44px;padding:8px 20px;margin:4px 0 12px;background:var(--gold);color:var(--na-zlate);font:600 16px var(--f);cursor:pointer}
+.spl{border:0;border-radius:22px;min-height:44px;padding:8px 20px;margin:4px 0 12px;background:var(--gold);font:600 16px var(--f)!important;color:var(--na-zlate)!important;cursor:pointer}
 #elxH{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:2px 16px 2px;font-size:14px;color:var(--muted)}#elxH b{font:700 16px var(--fn);color:var(--text)}
 #elx{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:0 8px 10px}
 #elx button{border:0;background:none;border-radius:10px;padding:8px 0 5px;min-height:84px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:13px;cursor:pointer;-webkit-tap-highlight-color:transparent}#elx .on{background:var(--panel);font-weight:600}#elx button:disabled{opacity:.4;cursor:default}

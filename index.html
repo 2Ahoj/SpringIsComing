@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="./finance.css">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-padding:104px 0 96px}
   html,body{background:var(--bg);color:var(--text);font-family:var(--f);
     -webkit-font-smoothing:antialiased;min-height:100%}
   body{padding-bottom:calc(74px + var(--safe-b))}
@@ -1038,7 +1039,7 @@ function srovnejStav(){
     if(h.scoring!=="levels") h.scoring = "binary";
     if(!h.levels || typeof h.levels!=="object") h.levels = {};
     h.weeklyTarget = Math.max(1, +h.weeklyTarget||1);
-    h.drive = (Array.isArray(h.drive)?h.drive:[]).filter(function(x){ return x && DEN.test(x.do) && cislo(x.cil)>=1; }).map(function(x){ return {do:x.do, cil:Math.min(7,Math.round(cislo(x.cil)))}; }).sort(function(a,b){ return a.do<b.do?-1:1; }); if(!h.drive.length) delete h.drive;
+    h.drive = (Array.isArray(h.drive)?h.drive:[]).filter(function(x){ return x && DEN.test(x.do) && cislo(x.cil)>=1; }).map(function(x){ return {do:x.do, cil:Math.min(7,Math.round(cislo(x.cil))), typ:x.typ==="weekly"?"weekly":"daily"}; }).sort(function(a,b){ return a.do<b.do?-1:1; }); if(!h.drive.length) delete h.drive;
   });
   /* v3: projekty pro pracovní modul */
   state.projects = (Array.isArray(state.projects)?state.projects:[]).filter(function(p){ return p && p.id; });

@@ -14,28 +14,32 @@ function elxJmeno(h){ return ELX_JMENA[elxKlic(h.id)] || "Elixír „"+h.name+"�
 function elxVeda(id){ return VEDA.navyky[elxKlic(id)] || null; }
 function dopad(id){ var v = elxVeda(id); return v ? v.dopad : ""; }
 function elxCil(h){ return h.type==="weekly" ? Math.min(7,Math.max(1,Math.round(+h.weeklyTarget)||1)) : ELX_DENNE; }
-/* cíl platný v daný den; h.drive = [{do:den změny, cil:cíl do té doby}] od nejstaršího */
-function elxCilDne(h, den){ var q = h.drive||[]; for(var i=0;i<q.length;i++) if(den<q[i].do) return q[i].cil; return elxCil(h); }
-function elxZmenaCile(h){ var dnes = todayISO(), q = h.drive = h.drive||[]; if(!q.length || q[q.length-1].do<dnes) q.push({do:dnes, cil:elxCil(h)}); }
+/* pravidlo platné v daný den {cil, typ}; h.drive = [{do:den, od kterého platí nové, cil, typ}] od nejstaršího. Změna platí od zítřka, dnešek a minulost se nemění. */
+function elxPravidlo(h, den){ var q = h.drive||[]; for(var i=0;i<q.length;i++) if(den<q[i].do) return q[i]; return {cil:elxCil(h), typ:h.type}; }
+function elxZmenaCile(h){
+  var od = shiftDate(todayISO(),1), q = h.drive||[]; if(q.length && q[q.length-1].do>=od) return;
+  if(!Object.keys(state.records).some(function(d){ return isDone(d,h.id); })) return;   /* návyk bez záznamů nemá co chránit */
+  h.drive = q.concat({do:od, cil:elxCil(h), typ:h.type});
+}
 function elxStupen(dni){ var s = 0; ELX_STUPNE.forEach(function(x,i){ if(dni>=x.dni) s = i+1; }); return s; }
 function _elxClearCache(){ elxPamet = {}; }
 
 /* stav elixíru k dnešku a bonus každého dne s dávkou */
 function elixir(h){
   var dnes = todayISO(), klic = h.id+"|"+dnes; if(elxPamet[klic]) return elxPamet[klic];
-  var T = elxCil(h), dny = Object.keys(state.records).filter(function(d){ return d<=dnes && isDone(d,h.id); }).sort(), ma = {}, bonus = {}, zr = 0, okno = 0, drive = -1, M = [], B = [], sB = 0;
+  var dnesni = elxPravidlo(h,dnes), T = dnesni.cil, dny = Object.keys(state.records).filter(function(d){ return d<=dnes && isDone(d,h.id); }).sort(), ma = {}, bonus = {}, zr = 0, okno = 0, drive = -1, M = [], B = [], sB = 0;
   dny.forEach(function(d){ ma[d] = 1; });
   if(dny.length) for(var d=dny[0], i=0; d<=dnes; d=shiftDate(d,1), i++){
-    M[i] = ma[d]||0; B[i] = 0; okno += M[i]-(M[i-7]||0); sB -= B[i-7]||0; if(okno<elxCilDne(h,d) || (d===dnes && !M[i])) continue;   /* dnešek se započte splněním, jinak až skončí */
+    M[i] = ma[d]||0; B[i] = 0; okno += M[i]-(M[i-7]||0); sB -= B[i-7]||0; var pr = elxPravidlo(h,d); if(okno<pr.cil || (d===dnes && !M[i])) continue;   /* dnešek se započte splněním, jinak až skončí */
     var od0 = i; if(drive!==i-1) for(var k0=6;k0>0;k0--) if(M[i-k0] && i-k0>drive){ od0 = i-k0; break; }
     zr += i-od0+1; drive = i;
-    var s = elxStupen(zr); if(M[i] && s && (h.type!=="weekly" || sB<elxCilDne(h,d))){ bonus[d] = ELX_STUPNE[s-1].bonus; B[i] = 1; sB++; }
+    var s = elxStupen(zr); if(M[i] && s && (pr.typ!=="weekly" || sB<pr.cil)){ bonus[d] = ELX_STUPNE[s-1].bonus; B[i] = 1; sB++; }
   }
   var st = elxStupen(zr), v = okno>=T, pocet = function(den, x){ var n = 0; for(var k=0;k<7;k++) if(x[shiftDate(den,-k)]) n++; return n; }, vydrzi = 0, chybi = 0;
-  if(v) while(vydrzi<7 && pocet(shiftDate(dnes,vydrzi+1),ma)>=T) vydrzi++;
-  else { var x = {}, den = ma[dnes]?shiftDate(dnes,1):dnes; dny.slice(-7).forEach(function(q){ x[q] = 1; }); do{ x[den] = 1; chybi++; if(pocet(den,x)>=T) break; den = shiftDate(den,1); }while(chybi<7); }
+  if(v) while(vydrzi<7 && pocet(shiftDate(dnes,vydrzi+1),ma)>=elxPravidlo(h,shiftDate(dnes,vydrzi+1)).cil) vydrzi++;
+  else { var x = {}, den = ma[dnes]?shiftDate(dnes,1):dnes; dny.slice(-7).forEach(function(q){ x[q] = 1; }); do{ x[den] = 1; chybi++; if(pocet(den,x)>=elxPravidlo(h,den).cil) break; den = shiftDate(den,1); }while(chybi<7); }
   var od = st?ELX_STUPNE[st-1].dni:0, dal = ELX_STUPNE[st]||null;
-  return elxPamet[klic] = {h:h, cil:T, davky:okno, zapsano:dny.length, rytmus:v, zralost:zr, stupen:st, aktivni:v&&st>0, bonusy:bonus, vydrzi:vydrzi, chybi:chybi, dalsi:dal, napln:dal?Math.max((zr-od)/(dal.dni-od), !st&&!zr?Math.min(1,okno/T)*.12:0):1};
+  return elxPamet[klic] = {h:h, cil:T, typ:dnesni.typ, zmena:(h.drive||[]).some(function(q){ return q.do>dnes; }), davky:okno, zapsano:dny.length, rytmus:v, zralost:zr, stupen:st, aktivni:v&&st>0, bonusy:bonus, vydrzi:vydrzi, chybi:chybi, dalsi:dal, napln:dal?Math.max((zr-od)/(dal.dni-od), !st&&!zr?Math.min(1,okno/T)*.12:0):1};
 }
 function elxOblast(id){ return areaHabits(id).map(elixir).sort(function(a,b){ return (b.aktivni-a.aktivni) || b.stupen-a.stupen || b.napln-a.napln; }); }
 /* o kolik víc svítí čakra díky nejsilnějšímu aktivnímu elixíru oblasti */
@@ -69,13 +73,13 @@ function elxOznam(){
 }
 
 /* ---- kresba ---- */
-/* ampule: stejný tvar pro všechny, hladina = cesta k dalšímu stupni, tři rysky vpravo = dosažené stupně */
+/* ampule: stejný tvar pro všechny, hladina = cesta k dalšímu stupni, tři rysky vpravo = dosažené stupně, zátka plná = aktivní, jen obrys = spí */
 var ELX_AMPULE = "M12.5 5V12.5C12.5 15 9 16 9 20V39.5Q9 44 13.5 44H18.5Q23 44 23 39.5V20C23 16 19.5 15 19.5 12.5V5";
 function elxLahev(oblastId, e){
-  var c = "lx"+(++elxPoradi), y = (44-(e?e.napln:0)*25).toFixed(1), s = e?e.stupen:0;
+  var c = "lx"+(++elxPoradi), y = (44-(e?Math.max(e.napln,e.stupen?.16:0):0)*25).toFixed(1), s = e?e.stupen:0;
   return '<svg class="lah'+(e&&e.aktivni?" akt":e&&s?" spi":"")+'" viewBox="0 0 32 48" aria-hidden="true"><clipPath id="'+c+'"><path d="'+ELX_AMPULE+'Z"/></clipPath><path class="sklo" d="'+ELX_AMPULE+'Z"/>'+
-    (e&&e.napln?'<g clip-path="url(#'+c+')"><path class="tek" d="M8 '+y+'H24V45H8Z"/><path class="hla" d="M8 '+y+'H24"/></g>':"")+
-    '<path class="obr" d="'+ELX_AMPULE+'M10.8 4.6H21.2"/><path class="lesk" d="M12 21.5V37"/>'+[37,30,23].map(function(v,i){ return '<path class="rys'+(i<s?" ma":"")+'" d="M26 '+v+'h4"/>'; }).join("")+'</svg>';
+    (e&&(e.napln||s)?'<g clip-path="url(#'+c+')"><path class="tek" d="M8 '+y+'H24V45H8Z"/><path class="hla" d="M8 '+y+'H24"/></g>':"")+
+    '<path class="obr" d="'+ELX_AMPULE+'M10.8 4.6H21.2"/>'+(s?'<rect class="zat" x="13" y=".6" width="6" height="4" rx="1"/>':"")+'<path class="lesk" d="M12 21.5V37"/>'+[37,30,23].map(function(v,i){ return '<path class="rys'+(i<s?" ma":"")+'" d="M26 '+v+'h4"/>'; }).join("")+'</svg>';
 }
 function elxDny(n){ return n===1?"1 splněný den":n<5?n+" splněné dny":n+" splněných dní"; }
 function elxStav(e){
@@ -86,9 +90,9 @@ function elxStav(e){
 function elxVeta(e){
   var r;
   if(e.rytmus) r = e.vydrzi ? "V rytmu vydrží bez dalšího splnění ještě "+nVdny(e.vydrzi)+"." : "V rytmu je dnes naposledy, zítra bude potřebovat další splněný den.";
-  else if(e.h.type==="weekly") r = (e.stupen?"Probudí ho ":"Rytmus založí ")+elxDny(e.cil)+" během 7 dní"+(e.cil>1&&e.cil<5?", po sobě být nemusí":"")+". Za posledních 7 dní máš "+e.davky+".";
+  else if(e.typ==="weekly") r = (e.stupen?"Probudí ho ":"Rytmus založí ")+elxDny(e.cil)+" během 7 dní"+(e.cil>1&&e.cil<7?", po sobě být nemusí":"")+". Za posledních 7 dní máš "+e.davky+".";
   else r = (e.stupen?"Probudí ho ":"Do rytmu chybí ")+elxDny(e.chybi)+(e.chybi>1?" po sobě.":".");
-  return r+(e.dalsi ? " Stupeň "+e.dalsi.n+" dozraje za "+nVdny(e.dalsi.dni-e.zralost)+" v rytmu"+(e.rytmus?".":", tyto dny se započítají.") : " Dosáhl nejvyššího stupně.");
+  return r+(e.dalsi ? " Stupeň "+e.dalsi.n+" dozraje za "+nVdny(e.dalsi.dni-e.zralost)+" v rytmu"+(e.rytmus?".":", tyto dny se započítají.") : " Dosáhl nejvyššího stupně.")+(e.zmena?" Změněný cíl platí od zítřka.":"");
 }
 var ELX_AI = "Texty sestavila umělá inteligence podle odkázaných studií. Nenahrazují lékaře.";
 var ELX_DUKAZ = {silny:"silné důkazy", stredni:"střední důkazy", slaby:"slabé důkazy"};
