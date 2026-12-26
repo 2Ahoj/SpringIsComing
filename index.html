@@ -312,15 +312,15 @@
     background:radial-gradient(circle, var(--dc) 0%, var(--dc) 14%, transparent 68%);
     opacity:calc(.58 + var(--g)*.34);
     animation:cgBreathe 5s ease-in-out infinite}
-  /* jasné jádro */
-  .cg-core{width:calc(8px + var(--g)*5px);height:calc(8px + var(--g)*5px);
-    background:radial-gradient(circle,#fff 0%,#fff 26%,var(--dc) 64%,transparent 100%);
-    box-shadow:0 0 calc(7px + var(--g)*11px) var(--dc)}
+  /* jádro: plná barva čakry bez bílé; poloviční kruh, rozšíření stínu drží původní dosah záře */
+  .cg-core{width:calc(4px + var(--g)*2.5px);height:calc(4px + var(--g)*2.5px);mix-blend-mode:normal;
+    background:var(--dc);
+    box-shadow:0 0 calc(7px + var(--g)*11px) calc(2px + var(--g)*1.25px) var(--dc)}
   /* jádro STATICKÉ; obě záře dýchají SYNCHRONNĚ (jeden čas), jen nepatrně */
   @keyframes cgBreathe{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.05)}}
   .chakra-glow.on .cg-halo{opacity:1}
   .chakra-glow.on .cg-bloom{opacity:calc(.44 + var(--g)*.28)}
-  .chakra-glow.on .cg-core{box-shadow:0 0 14px var(--dc),0 0 0 2px rgba(255,255,255,.55)}
+  .chakra-glow.on .cg-core{box-shadow:0 0 14px 2px var(--dc),0 0 0 2px var(--dc)}
   .chakra-cap{text-align:center;font-size:11px;color:var(--muted);margin-top:10px;line-height:1.5}
   /* citát dne — kurzívou mezi levelem a postavou */
   .citat-dne{text-align:center;font-style:italic;color:var(--text);font-size:14.5px;line-height:1.55;
