@@ -99,7 +99,7 @@ function renderGrid(){
 
   h += '</tbody>';
   var w = document.getElementById("gridWrap"), sl = w.scrollLeft, st = w.scrollTop; document.getElementById("monthGrid").innerHTML = h; w.scrollLeft = sl; w.scrollTop = st;
-  document.getElementById("gZpet").disabled = !gridZpet.length;
+  document.getElementById("gZpet").disabled = !gridZpet.length; renderVydaje();
 }
 
 /* posune tabulku tak, aby byl dnešek vidět uprostřed; jiný měsíc začne prvním dnem */

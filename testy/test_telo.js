@@ -17,4 +17,4 @@ a.deepStrictEqual(tk({'2026-12-19':30,'2026-12-20':20,'2026-12-26':21}),{v:20.5,
 const P=new Function(require('fs').readFileSync(__dirname+'/../postava.js','utf8')+';return Postava')();
 a.deepStrictEqual([40,25,24.9,18,17.9,14,13.9,10,9.9,5].map(P.figuraTuk),[0,0,1,1,2,2,3,3,4,4]);
 const f=F.finSouhrn([{d:'2026-12-01',kc:100,typ:'prijem',kat:'x'},{d:'2026-12-02',kc:30.5,typ:'vydaj',kat:'Jídlo'},{d:'2026-11-30',kc:9,typ:'vydaj',kat:'Jídlo'}],'2026-12');
-a.strictEqual(f.prijem-f.vydaj,69.5); a.deepStrictEqual(f.kat,{'Jídlo':30.5}); console.log('OK');
+a.strictEqual(f.prijem-f.vydaj,69.5); a.strictEqual(f.vydaj,30.5); console.log('OK');

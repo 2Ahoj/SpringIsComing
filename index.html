@@ -103,7 +103,6 @@
   .card h3{font:700 17px/1.25 var(--fn);color:var(--muted);margin-bottom:10px}
 
   /* oblasti × měsíce */
-  #areaChartWrap,#workChartWrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
   .tr{font-size:11px;color:var(--muted)}
   .tr.up{color:var(--zel)}
   .tr.dn{color:var(--cerv)}
@@ -123,8 +122,6 @@
   .pt-tot span{text-align:right;color:var(--gold)}
   .pt-tot span:first-child{text-align:left;color:var(--text);font-family:var(--f);font-weight:700;font-size:13px}
 
-  #workYearNav,#workMonNav{display:flex;align-items:center;gap:8px}
-  #workYearNav b,#workMonNav b{font-family:var(--f);font-size:13px;color:var(--gold);font-weight:500}
   .ybtn{background:var(--panel);border:1px solid var(--line);color:var(--text);
     border-radius:7px;width:26px;height:26px;cursor:pointer;font-size:13.5px;line-height:1}
   .ybtn:disabled{opacity:.3;cursor:default}
@@ -164,19 +161,6 @@
   .pt-subhead{font-family:var(--f);font-size:11px;color:var(--muted);margin:12px 0 4px}
   .wtag{font-family:var(--f);font-size:11px;color:var(--muted);
     border:1px solid var(--line);border-radius:4px;padding:1px 4px;margin-left:4px}
-
-  /* pracovní graf */
-  #workChart{display:flex;gap:9px;min-width:min-content;align-items:flex-end}
-  .wg{display:flex;flex-direction:column;align-items:center;gap:3px}
-  .wg-val{font-family:var(--f);font-size:11px;color:var(--gold);height:10px;white-space:nowrap}
-  .wg-bar{width:20px;border-radius:4px 4px 0 0;background:linear-gradient(180deg,var(--gold),var(--edge));
-    opacity:.8;min-height:2px}
-  .wg.cur .wg-bar{opacity:1;box-shadow:0 0 8px rgba(201,169,78,.3)}
-  .wg-h{font-family:var(--f);font-size:11px;color:var(--muted);white-space:nowrap}
-  .wg-m{font-family:var(--f);font-size:11px;color:var(--muted)}
-  .wg.cur .wg-m{color:var(--gold)}
-  #workMonth{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
-  #workMonth .streakRow b{white-space:nowrap}
 
   /* práce v zápisu */
   #workBox{margin-top:16px;background:var(--bg-soft);border:1px solid var(--line);
@@ -320,9 +304,6 @@
   #finSouhrn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   #finSouhrn span{display:block;font-size:13px;color:var(--muted)} #finSouhrn b{font-size:19px;font-variant-numeric:tabular-nums}
   #finSouhrn .bil{grid-column:1/-1;border-top:1px solid var(--line);padding-top:9px} #finSouhrn .bil b{font-size:28px;color:var(--gold)}
-  #finTyp{display:flex;gap:6px;margin-bottom:10px} #finTyp button{flex:1;min-height:42px;border:1px solid var(--line);border-radius:9px;
-    background:var(--panel);color:var(--muted);font-family:var(--f);font-size:14px;cursor:pointer}
-  #finTyp button.on{border-color:var(--edge);color:var(--gold);background:var(--vyber)}
   .fr{display:grid;grid-template-columns:44px minmax(0,1fr) auto 36px;gap:8px;align-items:center;font-size:13.5px;padding:7px 0;border-bottom:1px solid var(--line)}
   .fr small{display:block;color:var(--muted);overflow-wrap:anywhere} .fr b{font-weight:600;font-variant-numeric:tabular-nums} .fr b.prijem{color:var(--zel)}
   .fr button{height:36px;background:none;border:none;color:var(--muted);font-size:19px;cursor:pointer}
@@ -333,7 +314,7 @@
 <body>
 
 <header>
-  <div class="hlr"><h1>Mapa sebe</h1><div class="sub">verze 62</div></div>
+  <div class="hlr"><h1>Mapa sebe</h1><div class="sub">verze 63</div></div>
   <div id="obl" role="group" aria-label="Level oblastí"></div>
 </header>
 
@@ -372,7 +353,6 @@
     <div id="workBox">
       <div class="wb-head">
         <label>Práce · projekt a hodiny</label>
-        <button class="btn sm" id="openProj">⚙ Zadané projekty</button>
       </div>
       <div id="projWheel"></div>
       <div class="wb-add">
@@ -382,15 +362,21 @@
       <div id="workList"></div>
     </div>
     </div><!-- /dayMode -->
+    <button class="btn" id="openProj">Zakázky, firmy a sazby</button>
+    <div class="card" id="vydKarta">
+      <h3 id="vydNadpis"></h3>
+      <div class="vyd"><input type="text" inputmode="decimal" id="vydKc" placeholder="celkem Kč" aria-labelledby="vydNadpis"><button class="btn gold">Uložit</button></div>
+      <button class="btn" id="vydMinule" hidden></button>
+    </div>
   </section>
 
   <!-- ============ PŘEHLED ============ -->
   <section class="view on" id="view-prehled">
-    <div id="hl"><h1 id="den"></h1><p id="sou" role="status"></p><button class="odk" id="questOdkaz" data-jdi="oblasti" hidden></button><p id="citatDne"></p></div>
+    <div id="hl"><h1 id="den"></h1><p id="sou" role="status"></p><div id="lvl"><span>Celkový level</span><b id="lvlC"></b><div><div class="pruh"><i id="lvlP"></i></div><p id="lvlT"></p></div></div><button class="odk" id="elxHlidej" hidden></button><button class="odk" id="questOdkaz" data-jdi="oblasti" hidden></button><p id="citatDne"></p></div>
     <div id="app">
       <div id="pan">
         <div id="sc"><div id="fig"></div></div>
-        <div id="elxH"><b>Elixíry</b><span id="elxN"></span></div><p id="elxP"></p><div id="elx" role="group" aria-label="Elixíry"></div><div id="elxR"></div>
+        <div id="elxH"><b>Elixíry</b><span id="elxN"></span></div><p id="elxP"></p><div id="elxCil"></div><div id="elx" role="group" aria-label="Elixíry"></div><div id="elxR"></div>
         <div id="det"><div id="dt" role="status"></div><div id="dtl"><button id="sp" hidden></button><button id="vic" hidden></button></div><div id="chakraDetail"></div></div>
       </div>
       <div id="prav">
@@ -400,9 +386,13 @@
           <form id="ukForm"><input id="ukText" maxlength="300" placeholder="Nový úkol" aria-label="Nový úkol" autocomplete="off"><input type="date" id="ukDatum" aria-label="Termín, nepovinný"><button id="ukPridat">Přidat</button></form>
           <div id="ukSeznam"></div></div>
         <div class="k"><div class="kh"><h3>Tělo</h3></div><div id="mer"></div><button class="odk" data-jdi="telo">Zapsat nebo nahrát měření</button></div>
-        <div class="k"><div class="kh"><h3>Finance</h3><span>tento měsíc</span></div><div id="finK"></div><button class="odk" data-jdi="finance">Zapsat hodiny nebo výdaje</button></div>
+        <div class="k"><div class="kh"><h3>Finance</h3><span>tento měsíc</span></div><div id="finK"></div><button class="odk" data-jdi="finance">Otevřít Finance</button></div>
       </div>
-      <div class="k"><div class="kh"><h3>Posledních 14 dní</h3><span id="dn"></span></div><div id="dny"></div><div id="dnl"></div></div>
+      <div id="hist">
+        <div class="k"><div class="kh"><h3>Návyky po měsících</h3><span class="rokN"><button class="ybtn" id="nmPred" aria-label="Předchozí rok">‹</button><b id="nmLbl"></b><button class="ybtn" id="nmDalsi" aria-label="Další rok">›</button></span></div>
+          <select id="nmCo" aria-label="Co graf ukazuje"></select><div id="nmGraf" class="mgr" role="group" aria-label="Plnění po měsících"></div><div id="nmHod" role="status"></div></div>
+        <div class="k"><div class="kh"><h3>Posledních 14 dní</h3><span id="dn"></span></div><div id="dny"></div><div id="dnl"></div></div>
+      </div>
     </div>
   </section>
 
@@ -431,23 +421,16 @@
 
   <!-- ============ FINANCE ============ -->
   <section class="view" id="view-finance">
-    <div id="finNav"><button class="ybtn" id="finPred" aria-label="Předchozí měsíc">‹</button><b id="finLbl"></b><button class="ybtn" id="finDalsi" aria-label="Další měsíc">›</button></div>
-    <div class="card"><div id="finSouhrn"></div></div>
     <div class="card">
-      <h3>Zapsat hodiny</h3>
-      <div class="pole">
-        <label class="cela">Zakázka<select id="hodProj"></select></label>
-        <label>Den<input type="date" id="hodDen"></label>
-        <label>Hodiny<input type="text" inputmode="decimal" id="hodKolik" placeholder="např. 7,5"></label>
-      </div>
-      <button class="btn gold" id="hodZapis">Zapsat hodiny</button>
-      <button class="btn" id="hodZakazky">Zakázky a sazby</button>
+      <h3 class="hrok"><span>Příjmy po měsících</span><span class="rokN"><button class="ybtn" id="wyPrev" aria-label="Předchozí rok">‹</button><b id="wyLbl"></b><button class="ybtn" id="wyNext" aria-label="Další rok">›</button></span></h3>
+      <div id="finGraf" class="mgr" role="group" aria-label="Vyděláno po měsících"></div>
+      <div id="finLeg"></div>
+      <div id="finRok"></div>
     </div>
-    <div class="card" id="vypKarta">
-      <h3>Výplata</h3>
-      <div class="dvoje" id="vypPole"></div>
-      <div class="note" id="vypStav"></div>
-      <button class="btn gold" id="vypZapis"></button>
+    <div class="card">
+      <div id="finNav"><button class="ybtn" id="finPred" aria-label="Předchozí měsíc">‹</button><b id="finLbl"></b><button class="ybtn" id="finDalsi" aria-label="Další měsíc">›</button></div>
+      <div id="finSouhrn"></div>
+      <button class="btn gold" id="finZapis" style="margin-top:14px">Zapsat hodiny a výdaje</button>
     </div>
     <div class="card">
       <h3>Faktury</h3>
@@ -461,51 +444,23 @@
       <h3>Firmy</h3>
       <div class="note" style="margin:0">Odběratelé a kolik jsi jim ve vybraném roce fakturoval.</div>
       <div id="firSeznam"></div>
+      <button class="btn" id="firSluc" style="margin-top:12px" hidden></button>
       <button class="btn" id="firNova" style="margin-top:12px">Přidat firmu</button>
     </div>
     <div class="card">
-      <h3>Výdaje za měsíc</h3>
-      <div class="dvoje" id="finMes"></div>
-      <button class="btn" id="finMinule">Převzít částky z minulého měsíce</button>
+      <h3>Práce v měsíci</h3>
+      <div id="workMonthFirms"></div>
+      <div class="pt-row pt-head" style="margin-top:12px"><span>Zakázka</span><span>Firma</span><span>Hodiny</span><span>Cena</span></div>
+      <div id="workMonthJobs"></div>
+      <div id="workMonthFirmSum"></div>
     </div>
     <div class="card">
       <h3>Účetnictví <span id="ucRok"></span></h3>
       <div id="ucTelo"></div>
       <button class="btn" id="ucXlsx">Stáhnout pro účetní (Excel)</button>
     </div>
-    <button class="btn" id="finNast" style="width:100%;margin-bottom:14px">Nastavit výplatu, bonusy a fakturaci</button>
-    <details class="card"><summary>Jednotlivý příjem nebo výdaj</summary>
-      <div id="finTyp"><button data-t="prijem">Příjem</button><button data-t="vydaj">Výdaj</button></div>
-      <div class="pole">
-        <label>Částka (Kč)<input type="text" inputmode="decimal" id="finCastka"></label>
-        <label>Datum<input type="date" id="finDatum"></label>
-        <label class="cela">Kategorie<select id="finKategorie"></select></label>
-        <label class="cela">Poznámka nebo číslo dokladu<input type="text" id="finPozn"></label>
-      </div>
-      <button class="btn gold" id="finPridat">Zapsat</button>
-      <div class="note">Platby faktur a výplatu sem nepiš, připočtou se ze svých karet.</div>
-    </details>
-    <details class="card"><summary>Všechny položky měsíce</summary><div id="finSeznam"></div></details>
-    <div class="card">
-      <h3 style="display:flex;align-items:center;justify-content:space-between">
-        <span>Práce · Kč a hodiny po měsících</span>
-        <span id="workYearNav"><button class="ybtn" id="wyPrev">‹</button><b id="wyLbl"></b><button class="ybtn" id="wyNext">›</button></span>
-      </h3>
-      <div id="workChartWrap"><div id="workChart"></div></div>
-      <div id="workYearSum"></div>
-    </div>
-    <div class="card">
-      <h3 style="display:flex;align-items:center;justify-content:space-between">
-        <span>Práce · detail měsíce</span>
-        <span id="workMonNav"><button class="ybtn" id="wmPrev">‹</button><b id="wmLbl"></b><button class="ybtn" id="wmNext">›</button></span>
-      </h3>
-      <div id="workMonthFirms"></div>
-      <div class="pt-row pt-head" style="margin-top:12px">
-        <span>Zakázka</span><span>Firma</span><span>Hodiny</span><span>Cena</span>
-      </div>
-      <div id="workMonthJobs"></div>
-      <div id="workMonthFirmSum"></div>
-    </div>
+    <details class="card" id="finStare" hidden><summary>Starší jednotlivé položky měsíce</summary><div id="finSeznam"></div></details>
+    <button class="btn" id="finNast">Nastavit výplatu, bonusy a fakturaci</button>
   </section>
 
   <!-- ============ OBLASTI ============ -->
@@ -558,7 +513,15 @@
         <h3>Bonusy</h3>
         <div id="zamBonusy"></div>
         <button class="btn" id="zamBonus">Přidat bonus</button>
-        <div class="note">Piš čisté částky, které přijdou na účet. Ve Finance pak každý měsíc výplatu jen potvrdíš nebo opravíš.</div>
+        <div class="note">Piš čisté částky, které přijdou na účet. V den výplaty se do Financí započítají samy.</div>
+        <div id="vypKarta">
+          <h3 style="margin-top:18px">Úprava jednoho měsíce</h3>
+          <div class="vypN"><button class="ybtn" id="vypPred" aria-label="Předchozí měsíc">‹</button><b id="vypLbl"></b><button class="ybtn" id="vypDalsi" aria-label="Další měsíc">›</button></div>
+          <div class="note" id="vypStav" role="status" style="margin:0 0 10px"></div>
+          <div class="dvoje" id="vypPole"></div>
+          <button class="btn gold" id="vypZapis">Uložit tento měsíc</button>
+          <button class="btn" id="vypPodle" hidden>Vrátit částky z nastavení</button>
+        </div>
       </div>
     </details>
     <details class="card" id="dodKarta"><summary>Fakturace a účetnictví</summary>
@@ -639,7 +602,7 @@
 <div id="toast" role="status"></div>
 
 <nav>
-  <button data-v="zapis"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6.5"/></svg>Návyky</button>
+  <button data-v="zapis"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6.5"/></svg>Zápis</button>
   <button data-v="prehled" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="6.5" r="3.5"/><path d="M5 21c0-5 3-8 7-8s7 3 7 8"/></svg>Přehled</button>
   <button data-v="telo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S4 15 4 9.2A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 8 1.8C20 15 12 20 12 20z"/></svg>Tělo</button>
   <button data-v="finance"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="6" width="17" height="13" rx="2.5"/><path d="M3.5 10h17M15 14.5h2"/></svg>Finance</button>
@@ -673,12 +636,12 @@
 
 var AREAS = [
   {id:"zaklad",name:"Základ",color:"#C6504A"},
-  {id:"radost",name:"Radost",color:"#D8763A"},
-  {id:"osobnost",name:"Osobnost",color:"#E0A63E"},
+  {id:"radost",name:"Radost",color:"#EC7C22"},
+  {id:"osobnost",name:"Osobnost",color:"#E6C43A"},
   {id:"laska",name:"Láska",color:"#5FA65B"},
-  {id:"autentic",name:"Autentičnost",color:"#4E86C6"},
-  {id:"mentalita",name:"Mentalita",color:"#5B7FC7"},
-  {id:"duchovni",name:"Duchovní",color:"#9B6DC6"}
+  {id:"autentic",name:"Autentičnost",color:"#2BA6CB"},
+  {id:"mentalita",name:"Mentalita",color:"#4A5FC4"},
+  {id:"duchovni",name:"Duchovní",color:"#BC76D8"}
 ];
 
 /* =====================================================================
@@ -860,7 +823,7 @@ function srovnejStav(){
   /* v57: tělo a finance */
   state.telo = teloOver(state.telo); state.finance = finOver(state.finance);
   /* v60: faktury */
-  state.faktury = fakOver(state.faktury); state.odberatele = (Array.isArray(state.odberatele)?state.odberatele:[]).map(odbOver).filter(function(o){ return o.nazev; }); state.dodavatel = dodOver(state.dodavatel); state.zamestnani = zamOver(state.zamestnani);
+  state.faktury = fakOver(state.faktury); state.odberatele = (Array.isArray(state.odberatele)?state.odberatele:[]).map(firOver).filter(function(o){ return o.nazev; }); state.dodavatel = dodOver(state.dodavatel); state.zamestnani = zamOver(state.zamestnani); vyplataOd();
   /* v59: úkoly, vzhled, den poslední zálohy */
   state.ukoly = ukolyOver(state.ukoly); state.vzhled = vzhledOver(state.vzhled); state.zaloha = DEN.test(state.zaloha)?state.zaloha:null;
   /* v5: splněné questy per oblast — {areaId: [level,...]} */
@@ -1114,7 +1077,9 @@ function areaWeight(areaId){
   return w>0 ? w : 1;
 }
 /* surová XP oblasti = Σ (body z návyků × podíl × násobič elixíru návyku, elixiry.js) + overpower + baseXp */
-function areaRawXP(areaId){
+/* spočítá se jednou; paměť maže každé uložení (_elxClearCache) */
+function areaRawXP(areaId){ var k = "xp|"+areaId+"|"+todayISO(); return elxPamet[k]!==undefined ? elxPamet[k] : elxPamet[k] = areaRawXPSpocti(areaId); }
+function areaRawXPSpocti(areaId){
   var xp = 0, shares = {}, navyk = {};
   state.habits.forEach(function(h){
     var s = habitAreaShare(h, areaId);
@@ -1344,7 +1309,7 @@ function renderEntry(){
   habitListEl.innerHTML = html;
   document.querySelector("#dayBar div").style.width = dayPct(selDate)+"%";
   dayNoteEl.value = rec(selDate)._note || "";
-  renderWheel(); renderWorkList();
+  renderWheel(); renderWorkList(); renderVydaje();
 }
 
 var areaClosed = {};
@@ -1676,7 +1641,7 @@ function monthWork(ym){
     workEntries(d).forEach(function(e){
       var p = projById(e.pid); if(!p) return;
       hours += e.h;
-      var f = p.firma||"—";
+      var f = firmaJmeno(p.firma)||"—";
       if(!byFirm[f]) byFirm[f] = {h:0, kc:0};
       byFirm[f].h += e.h;
       if(p.typ==="hodinova"){
@@ -1688,7 +1653,7 @@ function monthWork(ym){
   state.projects.forEach(function(p){
     if(p.typ==="zakazka" && p.done && p.doneDate && p.doneDate.slice(0,7)===ym){
       money += (+p.sazba||0);
-      var f = p.firma||"—";
+      var f = firmaJmeno(p.firma)||"—";
       if(!byFirm[f]) byFirm[f] = {h:0, kc:0};
       byFirm[f].kc += (+p.sazba||0);
     }
@@ -1711,58 +1676,7 @@ function projTotals(pid){
   var kc = p ? (p.typ==="hodinova" ? h*(+p.sazba||0) : (p.done ? (+p.sazba||0) : 0)) : 0;
   return {h:h, kc:kc};
 }
-var workYear = null; /* vybraný rok grafu; null = aktuální */
-function workYearBounds(){
-  var max = +todayISO().slice(0,4), min = max;
-  for(var ym in state.workHistory){
-    var v = state.workHistory[ym];
-    if((+v.kc||0)>0 || (+v.h||0)>0){ var y=+ym.slice(0,4); if(y<min) min=y; }
-  }
-  for(var d in state.records){
-    var wk = state.records[d]._work;
-    if(wk && wk.length){ var y2=+d.slice(0,4); if(y2<min) min=y2; }
-  }
-  return {min:min, max:max};
-}
-function renderWorkChart(){
-  if(workYear===null) workYear = +todayISO().slice(0,4);
-  var b = workYearBounds();
-  workYear = Math.min(b.max, Math.max(b.min, workYear));
-  document.getElementById("wyLbl").textContent = workYear;
-  document.getElementById("wyPrev").disabled = workYear<=b.min;
-  document.getElementById("wyNext").disabled = workYear>=b.max;
-  var year = String(workYear);
-  var curYm = todayISO().slice(0,7);
-  var data = [], maxM = 1;
-  for(var m=1;m<=12;m++){
-    var w = monthWork(year+"-"+p2(m));
-    data.push(w);
-    if(w.money>maxM) maxM = w.money;
-  }
-  var html = "";
-  for(var m=1;m<=12;m++){
-    var w = data[m-1];
-    var ym = year+"-"+p2(m);
-    html += '<div class="wg'+(ym===curYm?" cur":"")+'">'+
-      '<div class="wg-val">'+(w.money>0 ? (w.money>=1000 ? Math.round(w.money/1000)+"k" : Math.round(w.money)) : "")+'</div>'+
-      '<div class="wg-bar" style="height:'+Math.max(2,Math.round(w.money/maxM*84))+'px" '+
-      'title="'+MN_SHORT[m-1]+' · '+fmtKc(w.money)+' · '+w.hours+' h"></div>'+
-      '<div class="wg-h">'+(w.hours>0 ? w.hours+"h" : "·")+'</div>'+
-      '<div class="wg-m">'+MN_SHORT[m-1]+'</div></div>';
-  }
-  document.getElementById("workChart").innerHTML = html;
-  var yKc = 0, yH = 0;
-  data.forEach(function(w){ yKc += w.money; yH += w.hours; });
-  document.getElementById("workYearSum").innerHTML =
-    '<div class="streakRow"><span><b style="color:var(--text)">Rok '+year+' celkem</b></span>'+
-    '<b>'+(Math.round(yH*100)/100)+' h · '+fmtKc(yKc)+'</b></div>';
-  if(workYear===+todayISO().slice(0,4)){ var w = document.getElementById("workChartWrap"), m = document.getElementById("workChart").children[+todayISO().slice(5,7)-1]; if(m) w.scrollLeft = m.offsetLeft+m.offsetWidth-w.offsetLeft-w.clientWidth+20; }
-}
-document.getElementById("wyPrev").addEventListener("click", function(){ workYear--; renderWorkChart(); });
-document.getElementById("wyNext").addEventListener("click", function(){ workYear++; renderWorkChart(); });
-
 /* ---- Detail měsíce: zakázky (název/firma/hodiny/cena) + souhrn po firmách ---- */
-var workMon = null; /* "YYYY-MM"; null = aktuální */
 function projMonthHours(pid, ym){
   var h = 0;
   for(var d in state.records){
@@ -1780,27 +1694,16 @@ function monthJobs(ym){
     var h = projMonthHours(p.id, ym);
     var doneHere = (p.typ==="zakazka" && p.done && p.doneDate && p.doneDate.slice(0,7)===ym);
     if(p.typ==="hodinova"){
-      if(h>0) out.push({name:p.name, firma:p.firma||"—", h:h, kc:h*(+p.sazba||0), typ:"hodinová"});
+      if(h>0) out.push({name:p.name, firma:firmaJmeno(p.firma)||"—", h:h, kc:h*(+p.sazba||0), typ:"hodinová"});
     }else{
       if(doneHere || h>0){
-        out.push({name:p.name, firma:p.firma||"—", h:h,
+        out.push({name:p.name, firma:firmaJmeno(p.firma)||"—", h:h,
                   kc: doneHere ? (+p.sazba||0) : 0,
                   typ: doneHere ? "zakázka ✓" : "zakázka ⏳"});
       }
     }
   });
   return out;
-}
-function workMonBounds(){
-  var cur = todayISO().slice(0,7), min = cur;
-  for(var ym in state.workHistory){
-    var v = state.workHistory[ym];
-    if(((+v.kc||0)>0||(+v.h||0)>0) && ym<min) min = ym;
-  }
-  for(var d in state.records){
-    if(state.records[d]._work && state.records[d]._work.length && d.slice(0,7)<min) min = d.slice(0,7);
-  }
-  return {min:min, max:cur};
 }
 function ymAdd(ym, n){
   var y=+ym.slice(0,4), m=+ym.slice(5,7)+n;
@@ -1809,14 +1712,7 @@ function ymAdd(ym, n){
 }
 var MN_FULL = ["Leden","Únor","Březen","Duben","Květen","Červen","Červenec","Srpen","Září","Říjen","Listopad","Prosinec"];
 function renderWorkMonthDetail(){
-  if(workMon===null) workMon = todayISO().slice(0,7);
-  var b = workMonBounds();
-  if(workMon>b.max) workMon=b.max;
-  if(workMon<b.min) workMon=b.min;
-  document.getElementById("wmLbl").textContent = MN_FULL[+workMon.slice(5,7)-1]+" "+workMon.slice(0,4);
-  document.getElementById("wmPrev").disabled = workMon<=b.min;
-  document.getElementById("wmNext").disabled = workMon>=b.max;
-
+  var workMon = finMesic;
   var w = monthWork(workMon);
   /* graf peněz od firem tento měsíc */
   var firms = Object.keys(w.byFirm);
@@ -1854,8 +1750,6 @@ function renderWorkMonthDetail(){
     '<div class="pt-tot"><span>Celkem měsíc</span><span></span>'+
     '<span>'+(Math.round(w.hours*100)/100)+'</span><span>'+fmtKc(w.money)+'</span></div>';
 }
-document.getElementById("wmPrev").addEventListener("click", function(){ workMon=ymAdd(workMon,-1); renderWorkMonthDetail(); });
-document.getElementById("wmNext").addEventListener("click", function(){ workMon=ymAdd(workMon,1); renderWorkMonthDetail(); });
 
 /* ---- Streaky: aktuální + rekord + progress k rekordu ---- */
 /* jemné line-art ikony série (plamen = aktuální, pohár = rekord) */
@@ -2075,7 +1969,7 @@ function buildWorkWorkbook(){
     /* řádek 3 (index 2): firmy; řádek 4 (index 3): názvy projektů + hlavičky */
     used.forEach(function(pid,i){
       var p = projById(pid); var c=col0+i;
-      setC(ws,2,c, p?(p.firma||"—"):"—");
+      setC(ws,2,c, p?(firmaJmeno(p.firma)||"—"):"—");
       setC(ws,3,c, p?p.name:"?");
     });
     setC(ws,3,0,"Den"); setC(ws,3,1,"Datum");
@@ -2134,7 +2028,7 @@ function buildWorkWorkbook(){
       var p=projById(pid); var r=tFirst+i; var Lc=colL(col0+i);
       setC(ws,r,0, i+1);
       setC(ws,r,1, p?p.name:"?");
-      setC(ws,r,2, p?(p.firma||"—"):"—");
+      setC(ws,r,2, p?(firmaJmeno(p.firma)||"—"):"—");
       setC(ws,r,3, p?(p.typ==="hodinova"?"hodinová":"zakázka"+(p.done?" ✓":" ⏳")):"");
       setC(ws,r,4, p?(+p.sazba||0):0, {z: (p&&p.typ==="hodinova")?'#,##0" Kč/h"':moneyFmt});
       setC(ws,r,5, {f: colL(col0+i)+(sumR+1)});   /* odkaz na Σ sloupce */
@@ -2146,7 +2040,7 @@ function buildWorkWorkbook(){
     setC(ws,fHead,0,"SOUHRN PO FIRMÁCH");
     ["Firma","Σ hodiny","Vyděláno (Kč)"].forEach(function(t,i){ setC(ws,fHead+1,i,t); });
     var firmsM = [];
-    used.forEach(function(pid){ var f=(projById(pid)||{}).firma||"—"; if(firmsM.indexOf(f)===-1) firmsM.push(f); });
+    used.forEach(function(pid){ var f=(projById(pid)||{}).firma; f = firmaJmeno(f)||"—"; if(firmsM.indexOf(f)===-1) firmsM.push(f); });
     var fFirst = fHead+2;
     var cRefFirma = "C"+(tFirst+1)+":C"+(tFirst+ncol);
     var cRefH = "F"+(tFirst+1)+":F"+(tFirst+ncol);
@@ -2206,7 +2100,7 @@ function buildWorkWorkbook(){
       }
       var castka = p.typ==="hodinova" ? t.h*(+p.sazba||0) : (p.done?(+p.sazba||0):0);
       setC(ws,r,0, p.name);
-      setC(ws,r,1, p.firma||"—");
+      setC(ws,r,1, firmaJmeno(p.firma)||"—");
       setC(ws,r,2, p.typ==="hodinova"?"hodinová":"zakázka"+(p.done?" ✓":" ⏳"));
       setC(ws,r,3, Math.round(t.h*100)/100);
       setC(ws,r,4, castka||"", {z:moneyFmt});
@@ -2223,7 +2117,7 @@ function buildWorkWorkbook(){
     setC(ws,r2,0,"PO FIRMÁCH (vše)");
     ["Firma","Σ hodiny","Částka (Kč)"].forEach(function(t,i){ setC(ws,r2+1,i,t); });
     var firms=[];
-    active.forEach(function(p){ var f=p.firma||"—"; if(firms.indexOf(f)===-1) firms.push(f); });
+    active.forEach(function(p){ var f=firmaJmeno(p.firma)||"—"; if(firms.indexOf(f)===-1) firms.push(f); });
     var fFirst=r2+2;
     firms.forEach(function(firm,i){
       var rr=fFirst+i;
@@ -2295,7 +2189,7 @@ function importuj(text){
   if(obj(data.telo)){ var T = teloOver(data.telo); for(var d in T) state.telo[d] = Object.assign(state.telo[d]||{}, T[d]); }
   if(Array.isArray(data.finance)) state.finance = slouc(state.finance, finOver(data.finance));
   if(Array.isArray(data.faktury)) state.faktury = slouc(state.faktury, fakOver(data.faktury));
-  if(Array.isArray(data.odberatele)){ var on = data.odberatele.map(odbOver); state.odberatele = state.odberatele.filter(function(o){ return !on.some(function(x){ return x.nazev===o.nazev; }); }).concat(on); }
+  if(Array.isArray(data.odberatele)){ var on = data.odberatele.map(firOver); state.odberatele = state.odberatele.filter(function(o){ return !on.some(function(x){ return x.nazev===o.nazev; }); }).concat(on); }
   if(obj(data.dodavatel) && data.dodavatel.nazev) state.dodavatel = data.dodavatel;
   if(obj(data.zamestnani)) state.zamestnani = data.zamestnani;
   if(Array.isArray(data.ukoly)) state.ukoly = slouc(state.ukoly, ukolyOver(data.ukoly));
@@ -2356,7 +2250,7 @@ document.querySelectorAll("nav button").forEach(function(b){ b.addEventListener(
 
 load();
 Vzhled.pouzij(state.vzhled.rezim); Vzhled.priZmene(vykresli);
-initTelo(); initFinance(); initFaktury(); initFirmy(); initElixiry(); initOblasti(); initMesic(); initUcto(); initZam(); initUkoly(); initPrehled(); initNastaveni(); initMainHabits(); initGoogle();
+initTelo(); initFinance(); initFaktury(); initFirmy(); initElixiry(); initOblasti(); initMesic(); initUcto(); initZam(); initUkoly(); initPrehled(); initNavMes(); initNastaveni(); initMainHabits(); initGoogle();
 otevri(/^#(zapis|telo|finance|oblasti|nastaveni)$/.test(location.hash)?location.hash.slice(1):"prehled");
 loadQuests(vykresli);
 

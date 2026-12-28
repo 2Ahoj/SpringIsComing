@@ -2,7 +2,7 @@
 main.siroky{max-width:1240px}
 #view-prehled button{font:inherit;color:inherit}
 #hl{margin:2px 2px 14px}#hl h1{font:700 27px/1.15 var(--fn)}#hl p{font-size:14.5px;color:var(--muted);margin-top:4px;line-height:1.45}#citatDne b{font-weight:600;color:var(--gold)}
-.odk{background:none;border:0;padding:8px 0;min-height:40px;color:var(--gold)!important;font-weight:600!important;cursor:pointer;text-align:left}
+.odk{display:block;background:none;border:0;padding:8px 0;min-height:40px;color:var(--gold)!important;font-weight:600!important;cursor:pointer;text-align:left}
 #app{display:grid;gap:14px}
 #pan{background:radial-gradient(ellipse 75% 60% at 50% 42%,var(--panel),var(--scena));border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
 #sc{--h:460px;position:relative;flex:none;height:calc(var(--h) + 30px);display:flex;justify-content:center;align-items:flex-end;padding-bottom:14px}
@@ -10,6 +10,8 @@ main.siroky{max-width:1240px}
 #fig>.telo{position:absolute;left:0;top:0;width:100%;height:100%;z-index:2}
 #aura{position:absolute;left:-36%;top:-6%;width:172%;height:112%;border-radius:50%;filter:blur(12px);-webkit-mask-image:radial-gradient(ellipse 50% 50%,#000 36%,transparent 96%);mask-image:radial-gradient(ellipse 50% 50%,#000 36%,transparent 96%);z-index:0}
 .z,.t{position:absolute;left:50%;width:0;height:0;transition:opacity .5s;pointer-events:none}.z{z-index:1;animation:dech 6s ease-in-out infinite}.t{z-index:3;mix-blend-mode:color}
+/* oranžová splývala s kalhotami a světle modrá s pletí: samotné přebarvení na nich není vidět */
+.t[data-o=radost]{mix-blend-mode:screen}.t[data-o=radost] i+i{opacity:calc(.5 + var(--g)*.5)}.t[data-o=autentic]{mix-blend-mode:hard-light}
 .z i,.t i{position:absolute;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,var(--c),transparent 70%);transition:width .8s,height .8s,opacity .8s}
 .z i:first-child,.t i:first-child{width:calc((42 + var(--g)*46)*var(--u));height:calc((42 + var(--g)*46)*var(--u));opacity:calc(.24 + var(--g)*.4)}
 .z i+i,.t i+i{width:calc((20 + var(--g)*24)*var(--u));height:calc((20 + var(--g)*24)*var(--u));opacity:calc(.4 + var(--g)*.5)}
@@ -55,3 +57,7 @@ main.siroky{max-width:1240px}
 #vzNahled div{position:absolute;left:-26px;top:-62px;width:181px;height:460px}
 #palety{display:grid;gap:2px;align-content:start}.pal{display:flex;align-items:center;gap:10px;min-height:44px;border:2px solid transparent;border-radius:11px;background:none;padding:4px 8px;font:15px var(--f);color:var(--text);cursor:pointer;text-align:left}.pal i{flex:none;width:26px;height:26px;border-radius:50%}.pal[aria-pressed=true]{border-color:var(--gold);background:var(--vyber);font-weight:600}
 @media(min-width:480px){#palety{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#lvl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 16px;align-items:center;margin:14px 0 4px}#lvl>span{grid-column:1/-1;margin-bottom:6px;font-size:14px;color:var(--muted)}#lvl>b{font:700 52px/1 var(--fn);color:var(--gold)}#lvl .pruh{margin:0 0 6px;height:10px}#lvl p{margin:0}
+#hist{display:grid;gap:14px;min-width:0}#nmCo{width:100%;min-height:44px;margin-bottom:10px;background:var(--pole);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:8px 10px;font-family:var(--f)}
+#nmGraf .sl{align-items:flex-end;gap:1px;padding:0 1px}#nmGraf i{flex:1;min-width:0;border-radius:2px 2px 0 0}#nmGraf .jen .sl{padding:0 4px}#nmHod{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--muted);margin-top:12px}#nmHod>b{width:100%;font-size:16px}#nmHod b{color:var(--text)}
+@media(min-width:940px){#hist{grid-column:1}}

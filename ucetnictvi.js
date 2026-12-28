@@ -25,11 +25,11 @@ function ucto(rok, faktury, finance, pausal){
 function renderUcto(rok){
   var P = state.dodavatel.vydaje, u = ucto(rok,state.faktury,state.finance,P), R = function(a,b,c){ return '<div class="far'+(c||"")+'"><span>'+a+'</span><b>'+kcPresne(b)+'</b></div>'; };
   document.getElementById("ucRok").textContent = rok;
-  document.getElementById("ucTelo").innerHTML = R("Vystavené faktury ("+u.faktur+")",u.vystaveno)+R("Přijaté peníze z podnikání",u.prijem)+R(P?"Výdaje paušálem "+P+" %":"Skutečné výdaje podnikání",u.vydaj)+R("Rozdíl příjmů a výdajů",u.rozdil," sum")+R("Zaplacené odvody a daň",u.odvody)+
+  document.getElementById("ucTelo").innerHTML = R("Vystavené faktury ("+u.faktur+")",u.vystaveno)+R("Přijaté peníze z podnikání",u.prijem)+R(P?"Výdaje paušálem "+P+" %":"Skutečné výdaje podnikání",u.vydaj)+R("Rozdíl příjmů a výdajů",u.rozdil," sum")+(u.odvody?R("Zaplacené odvody a daň",u.odvody):"")+
     '<table><tr><th>Měsíc</th><th>Příjmy</th>'+(P?"":"<th>Výdaje</th>")+'</tr>'+u.mes.map(function(m,i){ return m.p||m.v?'<tr><td>'+MONTHS_NOM[i]+'</td><td>'+kcPresne(m.p)+'</td>'+(P?"":'<td>'+kcPresne(m.v)+'</td>')+'</tr>':""; }).join("")+'</table>'+
     (u.cisla.length?'<p class="fch">Číslo '+esc(u.cisla.join(", "))+' mají dvě faktury. Jednu přečísluj.</p>':"")+
     (u.vystaveno>=UC_DPH*.8?'<p class="fch">Vystaveno '+kcPresne(u.vystaveno)+'. Při obratu nad '+kcPresne(UC_DPH)+' za kalendářní rok vzniká povinnost registrace k DPH. Do obratu patří i fakturace mimo tuto appku.</p>':"")+
-    (!P&&u.vydaje.some(function(x){ return x.mes; })?'<div class="note">Část výdajů podnikání je zapsaná jen souhrnem za měsíc. Ke skutečným výdajům patří jednotlivé doklady, zapiš je jako jednotlivé položky.</div>':"");
+    (!P?'<div class="note">Výdaje zapisuješ jen celkem, proto se do podnikání nepočítají. Pokud uplatňuješ paušál, vyber ho v Nastavení u Fakturace a účetnictví. Skutečné výdaje podle dokladů si veď zvlášť.</div>':"");
 }
 function uctoSesit(rok){
   var X = window.XLSX, u = ucto(rok,state.faktury,state.finance,state.dodavatel.vydaje), P = state.dodavatel.vydaje, wb = X.utils.book_new();

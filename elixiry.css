@@ -14,3 +14,4 @@
 .ld .zd,#vedaOblast .zd{font-size:14px}.zd a{color:var(--gold);display:inline-block;padding:4px 0}.ld .po{border-left:3px solid var(--cerv);padding-left:10px}.ld .dr,#vedaOblast .dr{font-size:14px;color:var(--muted)}
 .lp{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:4px 0 12px}.lp i{display:block;height:100%;background:var(--c)}
 .ld .cit{font-size:16px;color:var(--gold);margin:10px 0}
+#elxCil{padding:4px 16px 8px}#elxCil:empty{display:none}#elxCil h3{font:700 16px var(--fn);margin:4px 0}.ec{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.35}.ec p{font-size:14px;margin-top:2px}.ec .dr{font-size:13px;color:var(--muted)}.ec .lp{margin:7px 0 0;height:6px}.ec .spl{margin:0;padding:8px 14px;font-size:15px!important}

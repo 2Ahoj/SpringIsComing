@@ -3,8 +3,9 @@
 var OB_MESICE = ["leden","únor","březen","duben","květen","červen","červenec","srpen","září","říjen","listopad","prosinec"], obMesicVyb = null;
 
 /* splnění oblasti za měsíc 0–100 proti cíli návyků (týdenní proti svému cíli); null = bez záznamů */
-function obMesic(id, ym){
-  var hs = areaHabits(id), dny = Object.keys(state.records).sort(), dnes = todayISO(); if(!hs.length || !dny.length) return null;
+function obMesic(id, ym){ return obPlneni(areaHabits(id),ym); }
+function obPlneni(hs, ym){
+  var dny = Object.keys(state.records).sort(), dnes = todayISO(); if(!hs.length || !dny.length) return null;
   var od = ym+"-01", konec = ym+"-"+p2(new Date(+ym.slice(0,4), +ym.slice(5), 0).getDate()); if(dny[0]>od) od = dny[0]; if(konec>dnes) konec = dnes; if(od>konec) return null;
   var n = 0, ma = {}; for(var d=od; d<=konec; d=shiftDate(d,1)){ n++; hs.forEach(function(h){ if(isDone(d,h.id)) ma[h.id] = (ma[h.id]||0)+1; }); }
   return Math.round(hs.reduce(function(s,h){ return s+Math.min(1,(ma[h.id]||0)/Math.max(1,n*habitDailyWeight(h))); },0)/hs.length*100);

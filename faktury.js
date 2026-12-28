@@ -42,7 +42,7 @@ function kVyfakturovani(ym){
     var r = null;
     if(p.typ==="hodinova"){ var h = fHal(projMonthHours(p.id,ym)-(na[p.id+ym]||0)); if(h>0) r = {t:p.name+", "+MONTHS_NOM[+ym.slice(5,7)-1].toLowerCase()+" "+ym.slice(0,4), mn:h, j:"h", kc:p.sazba, pid:p.id, ym:ym}; }
     else if(p.done && p.doneDate && p.doneDate.slice(0,7)===ym && !zak[p.id]) r = {t:p.name, mn:1, j:"ks", kc:p.sazba, pid:p.id, ym:ym};
-    if(r) (out[p.firma.trim()] = out[p.firma.trim()]||[]).push(r);
+    if(r) (out[firmaJmeno(p.firma)] = out[firmaJmeno(p.firma)]||[]).push(r);
   });
   return Object.keys(out).sort().map(function(f){ return {firma:f, radky:out[f], kc:fakSuma({radky:out[f]})}; });
 }
@@ -124,7 +124,7 @@ function fakUloz(){
   var st = firmaNajdi(od.nazev)||firmaNajdi(od.firma); od.kontakt = st?st.kontakt:""; od.firma = od.firma||(st&&st.firma)||od.nazev;   /* firma = stálé jméno, přežije přejmenování */
   Object.assign(f,{id:f.id||noveId("fa"), c:c, vyst:g("fakVyst"), splat:g("fakSplat"), od:od, pozn:g("fakPozn"), radky:r, dod:Object.assign({},state.dodavatel)});
   state.faktury = state.faktury.filter(function(x){ return x.id!==f.id; }).concat(fakOver([f]));
-  state.odberatele = state.odberatele.filter(function(x){ return x!==st; }).concat(odbOver(od));
+  state.odberatele = state.odberatele.filter(function(x){ return x!==st; }).concat(firOver(Object.assign({},od,{slouceno:st&&st.slouceno})));
   fakRozbalena = f.id; fakZavri(); save(); renderFinance(); toast("Faktura "+c+" uložena");
 }
 function fakZavri(){ document.getElementById("fakModal").classList.remove("open"); fakForma = null; }
