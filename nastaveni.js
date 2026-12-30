@@ -6,6 +6,7 @@ function vzhledOver(v){
 }
 function vzhledNastav(co){ Object.assign(state.vzhled,co); save(); Vzhled.pouzij(state.vzhled.rezim); renderVzhled(); }
 function renderVzhled(){
+  document.getElementById("ukAno").checked = !(state.elixKarta&&state.elixKarta.vyp);
   document.getElementById("rezim").innerHTML = Object.keys(Vzhled.REZIMY).map(function(k){ return '<button data-r="'+k+'" aria-pressed="'+(state.vzhled.rezim===k)+'">'+Vzhled.REZIMY[k]+'</button>'; }).join("");
   var P = Postava.PALETY, tma = Vzhled.tma();
   document.getElementById("palety").innerHTML = Object.keys(P).map(function(k){

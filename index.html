@@ -314,7 +314,7 @@
 <body>
 
 <header>
-  <div class="hlr"><h1>Mapa sebe</h1><div class="sub">verze 63</div></div>
+  <div class="hlr"><h1>Mapa sebe</h1><div class="sub">verze 64</div></div>
   <div id="obl" role="group" aria-label="Level oblastí"></div>
 </header>
 
@@ -372,7 +372,7 @@
 
   <!-- ============ PŘEHLED ============ -->
   <section class="view on" id="view-prehled">
-    <div id="hl"><h1 id="den"></h1><p id="sou" role="status"></p><div id="lvl"><span>Celkový level</span><b id="lvlC"></b><div><div class="pruh"><i id="lvlP"></i></div><p id="lvlT"></p></div></div><button class="odk" id="elxHlidej" hidden></button><button class="odk" id="questOdkaz" data-jdi="oblasti" hidden></button><p id="citatDne"></p></div>
+    <div id="hl"><h1 id="den" tabindex="-1"></h1><p id="sou" role="status"></p><div id="lvl"><span>Celkový level</span><b id="lvlC"></b><div><div class="pruh"><i id="lvlP"></i></div><p id="lvlT"></p></div></div><button class="odk" id="elxHlidej" hidden></button><button class="odk" id="questOdkaz" data-jdi="oblasti" hidden></button><div id="elxUkaz" hidden></div><p id="citatDne"></p></div>
     <div id="app">
       <div id="pan">
         <div id="sc"><div id="fig"></div></div>
@@ -473,7 +473,7 @@
       </div>
       <div class="obs">
         <div class="obk" id="obVyvoj"></div>
-        <div class="obk"><h3>Vědec a odborník</h3><div id="vedaOblast"></div></div>
+        <div class="obk"><h3>Nauka, vědec a odborník</h3><div id="vedaOblast"></div></div>
         <div class="obk" id="obTradice"></div>
         <div class="obk" id="obPruvodce"><h3>Podrobný průvodce</h3><p class="dr">Starší text, neprošel kontrolou podle studií. Když se rozchází s Vědcem, platí Vědec.</p><button id="pruvodceB">Otevřít průvodce</button></div>
       </div>
@@ -486,6 +486,7 @@
       <h3>Vzhled</h3>
       <div class="rez" id="rezim" role="group" aria-label="Režim"></div>
       <div id="vzRadek"><div id="vzNahled"><div></div></div><div id="palety" role="group" aria-label="Barva neuronů"></div></div>
+      <label class="prep"><input type="checkbox" id="ukAno"> Ukazovat elixír na Přehledu (kolem novu a úplňku, po dozrání a po pauze)</label>
     </div>
     <div class="card" id="goKarta" hidden>
       <h3>Můj Google</h3>
@@ -620,7 +621,7 @@
 <script src="./finance.js"></script>
 <script src="./ukoly.js"></script>
 <script src="./veda.js"></script>
-<script src="./elixiry.js"></script>
+<script src="./elixiry.js"></script><script src="./nauka.js"></script><script src="./ukazani.js"></script>
 <script src="./oblasti.js"></script>
 <script src="./mesic.js"></script>
 <script src="./prehled.js"></script>
@@ -804,8 +805,10 @@ function srovnejStav(){
     });
     if(Object.keys(n).length) r[d] = n;
   });
-  state.records = r; _elxClearCache(); if(!DEN.test(state.elixOd)) state.elixOd = shiftDate(todayISO(),1);   /* den zavedení ještě podle původních pravidel, aby body neklesly */
-  if(state.elixVid && typeof state.elixVid==="object"){ var vid = {}; state.habits.forEach(function(h){ var q = Math.min(3,Math.max(0,cislo(state.elixVid[h.id]))); if(q) vid[h.id] = q; }); state.elixVid = vid; } else delete state.elixVid;
+  state.records = r; _elxClearCache(); if(!DEN.test(state.elixOd)) state.elixOd = shiftDate(todayISO(),1);
+  if(!DEN.test(state.elixDal) || state.elixDal>shiftDate(todayISO(),1)) state.elixDal = shiftDate(todayISO(),1); state.elixKarta = ukOver(state.elixKarta);
+  state.habits.forEach(function(h){ if(typeof h.proc==="string" && h.proc.trim()) h.proc = h.proc.trim().slice(0,160); else delete h.proc; });   /* dny zavedení ještě podle původních pravidel, aby body neklesly */
+  if(state.elixVid && typeof state.elixVid==="object"){ var vid = {}; state.habits.forEach(function(h){ var q = Math.min(6,Math.max(0,cislo(state.elixVid[h.id]))); if(q) vid[h.id] = q; }); state.elixVid = vid; } else delete state.elixVid;
   state.baseXp = Math.max(0,cislo(state.baseXp));
   /* migrace v1 -> v2: doplnit bodování */
   state.habits.forEach(function(h){
@@ -1857,7 +1860,7 @@ function download(name, text, mime){
 document.getElementById("expJson").addEventListener("click", function(){
   download("mapa-sebe-zaloha-"+todayISO()+".json",
     JSON.stringify({verze:"tracker-1.0", exportováno:todayISO(),
-      habits:state.habits, records:state.records, baseXp:state.baseXp, elixOd:state.elixOd, elixVid:state.elixVid, projects:state.projects,
+      habits:state.habits, records:state.records, baseXp:state.baseXp, elixOd:state.elixOd, elixVid:state.elixVid, elixDal:state.elixDal, elixKarta:state.elixKarta, projects:state.projects,
       workHistory:state.workHistory, questsDone:state.questsDone, schemaV7:state.schemaV7,
       telo:state.telo, finance:state.finance, faktury:state.faktury, odberatele:state.odberatele, dodavatel:state.dodavatel, zamestnani:state.zamestnani, ukoly:state.ukoly, vzhled:state.vzhled}, null, 2),
     "application/json");
@@ -2182,7 +2185,7 @@ function importuj(text){
   function slouc(stare, nove){ var ids = {}; nove.forEach(function(x){ ids[x.id]=1; }); return stare.filter(function(x){ return !ids[x.id]; }).concat(nove); }
   if(navyky){
     state.habits = data.habits; state.records = obj(data.records)?data.records:{}; state.baseXp = data.baseXp;
-    state.elixOd = data.elixOd; state.elixVid = data.elixVid;   /* starší záloha je nemá: elixíry začnou zítřkem, body do té doby zůstanou */
+    state.elixOd = data.elixOd; state.elixVid = data.elixVid; state.elixDal = data.elixDal; state.elixKarta = data.elixKarta || {vyp:state.elixKarta&&state.elixKarta.vyp};   /* starší záloha je nemá: elixíry začnou zítřkem, body do té doby zůstanou */
     if(obj(data.questsDone)) state.questsDone = data.questsDone;   /* splněné questy patří k sadě návyků */
   }
   if(Array.isArray(data.projects)) state.projects = data.projects;
