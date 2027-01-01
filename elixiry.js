@@ -218,7 +218,7 @@ function elxNaukaHtml(e){
 function elxKniha(e){
   if(e.stupen<3) return ""; var id = e.h.id, dnes = todayISO(), D = Object.keys(state.records).filter(function(d){ return d<=dnes && isDone(d,id); }).sort(), m = {}, nej = null, nav = 0, okno = function(k){ var a = shiftDate(dnes,-k-89), b = shiftDate(dnes,-k); return D.filter(function(d){ return d>=a && d<=b; }).length; };
   D.forEach(function(d,i){ var q = d.slice(0,7); m[q] = (m[q]||0)+1; if(!nej || m[q]>m[nej]) nej = q; if(i && elxRozdil(D[i-1],d)>7) nav++; });
-  var R = [["První den",denCz(D[0])],["Splněno celkem",D.length+"×"],["Dní v rytmu",e.zralost],["Nejlepší měsíc",MONTHS_NOM[+nej.slice(5)-1].toLowerCase()+" "+nej.slice(0,4)+", "+m[nej]+"×"],["Návraty po týdnu a delší pauze",nav+"×"]];
+  var R = [["První zápis",denCz(D[0])],["Splněno celkem",D.length+"×"],["Dní v rytmu",e.zralost],["Nejlepší měsíc",MONTHS_NOM[+nej.slice(5)-1].toLowerCase()+" "+nej.slice(0,4)+", "+m[nej]+"×"],["Návraty po týdnu a delší pauze",nav+"×"]];
   if(e.stupen>3) R.push(["Posledních 90 dní",okno(0)+"×"],["Totéž období před rokem",okno(365)+"×"]);
   return '<details class="nk"><summary>Kniha elixíru</summary>'+R.map(function(r){ return '<div class="kn"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>'; }).join("")+(e.stupen>5?'<p>Tisíc dní. Komu bys tenhle návyk rád předal dál?</p>':"")+'</details>';
 }
