@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#fbfaf6">
 <!-- jen vlastní soubory: žádný cizí skript ani odeslání dat jinam -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client; connect-src 'self' https://www.googleapis.com https://health.googleapis.com https://accounts.google.com/gsi/; frame-src 'self' https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client https://apis.google.com; connect-src 'self' https://www.googleapis.com https://health.googleapis.com https://accounts.google.com/gsi/ https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script src="./vzhled.js"></script>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -314,11 +314,12 @@
 <body>
 
 <header>
-  <div class="hlr"><h1>Mapa sebe</h1><div class="sub">verze 67</div></div>
+  <div class="hlr"><h1>Mapa sebe</h1><div class="sub">verze 68</div></div>
   <div id="obl" role="group" aria-label="Level oblastí"></div>
 </header>
 
 <main>
+  <button class="btn gold" id="clLista" hidden>Přihlásit ke cloudu, ať se data srovnají</button>
   <button class="btn" id="goLista" hidden>Uložit změny na můj Google</button>
   <!-- ============ ZÁPIS ============ -->
   <section class="view" id="view-zapis">
@@ -488,6 +489,13 @@
       <div id="vzRadek"><div id="vzNahled"><div></div></div><div id="palety" role="group" aria-label="Barva neuronů"></div></div>
       <label class="prep"><input type="checkbox" id="ukAno"> Ukazovat elixír na Přehledu (kolem novu a úplňku, po dozrání a po pauze)</label>
     </div>
+    <div class="card" id="clKarta" hidden>
+      <h3>Cloud</h3>
+      <div class="note" id="clText" role="status" style="margin:0 0 10px"></div>
+      <button class="btn gold" id="clPrihlas">Přihlásit přes Google</button>
+      <button class="btn" id="clOdhlas" hidden>Odhlásit toto zařízení</button>
+      <div class="note">Stačí se přihlásit jednou na každém zařízení. K datům se dostane jen účet majitele a účet, přes který do appky zapisuje Claude.</div>
+    </div>
     <div class="card" id="goKarta" hidden>
       <h3>Můj Google</h3>
       <div class="note" id="goText" role="status" style="margin:0 0 10px"></div>
@@ -627,6 +635,7 @@
 <script src="./prehled.js"></script>
 <script src="./sdileni.js"></script>
 <script src="./google.js"></script>
+<script src="./cloud.js"></script>
 <script src="./nastaveni.js"></script>
 <script>
 "use strict";
@@ -933,6 +942,7 @@ function ulozHned(){
   clearTimeout(saveTimer); saveTimer=null;
   try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){ toast("Neuloženo – v zařízení není místo. Stáhni si zálohu v Nastavení."); }
   if(!goBezi) goZmena();
+  clZmena();
 }
 /* zavření nebo přepnutí appky hned po zápisu: čekající změna se uloží ještě před odchodem */
 window.addEventListener("pagehide",function(){ if(saveTimer) ulozHned(); });
@@ -2237,7 +2247,7 @@ function vykresli(){
   if(stranka==="oblasti") renderOblasti();
   if(stranka==="telo") renderTelo();
   if(stranka==="finance") renderFinance();
-  if(stranka==="nastaveni") renderSettings();
+  if(stranka==="nastaveni"){ renderSettings(); clNacti(); }
   if(stranka==="zapis"){ if(zapisMode==="mesic") renderGrid(); else renderEntry(); }
 }
 function sirka(){ document.querySelector("main").classList.toggle("siroky",stranka==="prehled"||stranka==="oblasti"||(stranka==="zapis"&&zapisMode==="mesic")); }
@@ -2253,7 +2263,7 @@ document.querySelectorAll("nav button").forEach(function(b){ b.addEventListener(
 
 load();
 Vzhled.pouzij(state.vzhled.rezim); Vzhled.priZmene(vykresli);
-initTelo(); initFinance(); initFaktury(); initFirmy(); initElixiry(); initOblasti(); initMesic(); initUcto(); initZam(); initUkoly(); initPrehled(); initNavMes(); initNastaveni(); initMainHabits(); initGoogle();
+initTelo(); initFinance(); initFaktury(); initFirmy(); initElixiry(); initOblasti(); initMesic(); initUcto(); initZam(); initUkoly(); initPrehled(); initNavMes(); initNastaveni(); initMainHabits(); initGoogle(); initCloud();
 otevri(/^#(zapis|telo|finance|oblasti|nastaveni)$/.test(location.hash)?location.hash.slice(1):"prehled");
 loadQuests(vykresli);
 

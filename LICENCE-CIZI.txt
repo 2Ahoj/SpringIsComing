@@ -5,3 +5,5 @@ xlsx.mini.min.js       SheetJS Community Edition 0.18.5, Apache License 2.0, htt
 pisma/figtree-*.ttf      Figtree převedený na TTF pro PDF, SIL Open Font License 1.1
 jspdf.umd.min.js        jsPDF 4.2.1, MIT, https://github.com/parallax/jsPDF
 qrcode.js               qrcode-generator 2.0.4, MIT, Kazuhiko Arase
+
+firebase/*.js           Firebase JavaScript SDK 13.5.1 (Google), Apache License 2.0, https://github.com/firebase/firebase-js-sdk

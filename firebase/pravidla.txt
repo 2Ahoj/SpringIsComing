@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // majitel: jen jeho účet Google s ověřeným e-mailem
+    function majitel() {
+      return request.auth != null && request.auth.token.email == 'TVUJ-GMAIL'
+        && request.auth.token.email_verified == true && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    // Claude: vlastní účet s heslem, smí číst a zapisovat, nesmí mazat
+    function claude() {
+      return request.auth != null && request.auth.token.email == 'claude@mapa-sebe.app'
+        && request.auth.token.firebase.sign_in_provider == 'password';
+    }
+    function tvar() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['json', 'v', 'kdy', 'kdo', 'popis', 'zmena']) && d.json is string && d.kdy == request.time
+        && d.v == (resource == null ? 1 : resource.data.v + 1);
+    }
+    // každý zápis od Claude musí mít v historii předchozí znění
+    function kopie(cast) {
+      return getAfter(/databases/$(database)/documents/historie/$(request.resource.data.zmena + '_' + cast)).data.pred
+        == (resource == null ? '' : resource.data.json);
+    }
+    match /mapa/{cast} {
+      allow read: if majitel() || claude();
+      allow create, update: if tvar() && ((majitel() && request.resource.data.kdo == 'appka')
+        || (claude() && request.resource.data.kdo == 'claude' && kopie(cast)));
+    }
+    match /historie/{id} {
+      allow read: if majitel() || claude();
+      allow create: if claude();
+      allow delete: if majitel();
+    }
+  }
+}
